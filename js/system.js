@@ -58,6 +58,10 @@
       btnBackSystem.addEventListener('click', () => {
         tryCloseSystem(() => {
           systemOverlay.classList.remove('show');
+          if (window.AppShell) {
+            window.AppShell.backFromPanel();
+            return;
+          }
           const settingsOverlay = document.getElementById('settings-overlay');
           if (settingsOverlay) settingsOverlay.classList.add('show');
         });

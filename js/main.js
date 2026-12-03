@@ -395,6 +395,14 @@
       btnCloseSettings.addEventListener('click', () => { settingsOverlay.classList.remove('show'); });
     }
 
+    // 聊天页左上返回键：回手机主页面
+    const btnBackHome = document.querySelector('.btn-back');
+    if (btnBackHome) {
+      btnBackHome.addEventListener('click', () => {
+        if (window.AppShell) window.AppShell.showHome();
+      });
+    }
+
     // 把长按菜单、多选删除交给独立模块
     window.MessageMenu.init({
       chatContent: chatContent,

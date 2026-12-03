@@ -48,10 +48,14 @@
       btnCloseDict.addEventListener('click', closeDictSubpage);
     }
 
-    // 返回按键逻辑：关闭絮语页面并重新打开设置页面
+    // 返回按键逻辑：回到进入前的页面（主页面 / 设置页）
     if (btnBackDict) {
       btnBackDict.addEventListener('click', () => {
         dictOverlay.classList.remove('show');
+        if (window.AppShell) {
+          window.AppShell.backFromPanel();
+          return;
+        }
         const settingsOverlay = document.getElementById('settings-overlay');
         if (settingsOverlay) {
           settingsOverlay.classList.add('show');
