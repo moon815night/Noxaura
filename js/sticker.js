@@ -20,19 +20,14 @@
     if (!btnEmoji || !panel) return;
 
     btnEmoji.addEventListener('click', () => {
-      // 关闭功能面板
-      const featurePanel = document.getElementById('feature-panel');
-      const btnKaomoji = document.querySelector('.btn-kaomoji');
-      const bottomBar = document.querySelector('.bottom-bar');
-      if (featurePanel) featurePanel.classList.remove('open');
-      if (btnKaomoji) btnKaomoji.classList.remove('active');
-      if (bottomBar) bottomBar.classList.remove('feature-open');
-
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open')) {
-        renderTabs();
-        renderBody();
+      // 交给统一面板控制器：直接进入表情子页面（功能栏立即收起）
+      if (global.PanelUI) {
+        global.PanelUI.openSubpage('sticker');
+        return;
       }
+      panel.classList.add('open');
+      renderTabs();
+      renderBody();
     });
 
     function renderTabs() {
@@ -327,6 +322,11 @@
     }
 
     global.StickerUI = {
+      openPanel: () => {
+        panel.classList.add('open');
+        renderTabs();
+        renderBody();
+      },
       closePanel: () => {
         panel.classList.remove('open');
         isDeleteMode = false;

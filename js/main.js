@@ -19,6 +19,8 @@
     const btnAlbum = document.getElementById('btn-album');
     const btnPat = document.getElementById('btn-pat');
     const patPanel = document.getElementById('pat-panel');
+    const stickerPanel = document.getElementById('sticker-panel');
+    const panelArea = document.getElementById('panel-area');
     const patBody = document.getElementById('pat-body');
     const albumFileInput = document.getElementById('album-file-input');
     const imageOverlay = document.getElementById('image-overlay');
@@ -41,14 +43,15 @@
     // 连发模式标记
     let isContinuousMode = false;
 
-    window.addEventListener('resize', refreshAllBubbles);
-    window.addEventListener('load', refreshAllBubbles);
+    window.addEventListener('resize', () => { refreshAllBubbles(); syncPanelAreaHeight(); });
+    window.addEventListener('load', () => { refreshAllBubbles(); syncPanelAreaHeight(); });
     setTimeout(refreshAllBubbles, 50);
 
     if (window.visualViewport) {
       const handleViewportResize = () => {
         const currentViewportHeight = window.visualViewport.height;
         if (chatApp) chatApp.style.height = `${currentViewportHeight}px`;
+        syncPanelAreaHeight();
         scrollToBottom(chatContent);
         refreshAllBubbles();
       };
@@ -57,7 +60,23 @@
     }
 
     chatInput.addEventListener('focus', () => {
+      // 点输入框 = 收起所有面板，回到打字状态
+      if (openPanelName) closeAllPanels();
       setTimeout(() => { scrollToBottom(chatContent); }, 150);
+    });
+
+    // 点聊天区：收起面板，回到聊天（多选模式下不干扰勾选）
+    chatContent.addEventListener('click', (e) => {
+      if (!openPanelName) return;
+      const multiBar = document.getElementById('multi-select-bar');
+      if (multiBar && multiBar.classList.contains('show')) return;
+      if (e.target.closest('.bubble-quote, .bubble-annotation')) return;
+      closeAllPanels();
+    });
+
+    // 键盘 Esc 也能收起
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openPanelName) closeAllPanels();
     });
 
     function updateSendBtnState() {
@@ -95,13 +114,83 @@
       });
     }
 
+    // ==================== 底部面板统一控制 ====================
+    // 功能栏 / 表情 / 拍一拍 都在输入栏下方的面板区里展开，
+    // 面板区高度跟着当前面板走，切换时平滑过渡、不跳
+    let openPanelName = null; // null | 'feature' | 'sticker' | 'pat'
+
+    // 面板区高度 = 当前打开面板的实际高度（关着就是 0）
+    function syncPanelAreaHeight() {
+      if (!panelArea) return;
+      const panel = openPanelName === 'feature' ? featurePanel
+        : openPanelName === 'sticker' ? stickerPanel
+        : openPanelName === 'pat' ? patPanel : null;
+      panelArea.style.height = panel ? `${panel.offsetHeight}px` : '0px';
+    }
+
+    function closeAllPanels() {
+      openPanelName = null;
+      featurePanel.classList.remove('open');
+      btnKaomoji.classList.remove('active');
+      if (window.StickerUI) window.StickerUI.closePanel();
+      if (patPanel) patPanel.classList.remove('open');
+      syncPanelAreaHeight();
+    }
+
+    function openFeatureBar() {
+      if (window.StickerUI) window.StickerUI.closePanel();
+      if (patPanel) patPanel.classList.remove('open');
+      featurePanel.classList.add('open');
+      btnKaomoji.classList.add('active');
+      openPanelName = 'feature';
+      syncPanelAreaHeight();
+    }
+
+    function openSubpage(name) {
+      // 功能栏立刻收起，直接进入子页面（不会先被顶上去再消失）
+      featurePanel.classList.remove('open');
+      btnKaomoji.classList.add('active');
+      if (document.activeElement === chatInput) chatInput.blur();
+
+      if (name === 'sticker') {
+        if (patPanel) patPanel.classList.remove('open');
+        if (window.StickerUI) window.StickerUI.openPanel();
+      } else if (name === 'pat') {
+        if (window.StickerUI) window.StickerUI.closePanel();
+        renderPatItems();
+        if (patPanel) patPanel.classList.add('open');
+      }
+      openPanelName = name;
+      syncPanelAreaHeight();
+      // 面板撑开后重画一次气泡外框（聊天区变窄/变矮了）
+      setTimeout(refreshAllBubbles, 320);
+    }
+
+    // 子页面左上「<」：回到功能栏
+    function backToFeatureBar() {
+      closeAllPanels();
+      openFeatureBar();
+    }
+
+    // 关闭子页面 / 功能栏：直接回到聊天页面
+    function closeToChat() {
+      closeAllPanels();
+      setTimeout(refreshAllBubbles, 60);
+    }
+
+    window.PanelUI = {
+      openSubpage: openSubpage,
+      openFeatureBar: openFeatureBar,
+      closeToChat: closeToChat,
+      closeAll: closeAllPanels,
+      isSubpageOpen: () => openPanelName === 'sticker' || openPanelName === 'pat'
+    };
+
     if (btnKaomoji && featurePanel) {
       btnKaomoji.addEventListener('click', () => {
-        if (window.StickerUI) window.StickerUI.closePanel();
-        const isOpen = featurePanel.classList.toggle('open');
-        btnKaomoji.classList.toggle('active', isOpen);
-        if (bottomBar) bottomBar.classList.toggle('feature-open', isOpen);
-        setTimeout(() => { scrollToBottom(chatContent); refreshAllBubbles(); }, 300);
+        if (openPanelName === 'feature') { closeAllPanels(); return; }
+        // 从子页面点回来 → 回到功能栏
+        openFeatureBar();
       });
     }
 
@@ -225,17 +314,23 @@
     });
 
 
-    // 拍一拍逻辑
+    // 拍一拍：从功能栏进入子页面
     if (btnPat && patPanel && patBody) {
       btnPat.addEventListener('click', () => {
-        if (window.StickerUI) window.StickerUI.closePanel();
-        
-        const isOpen = patPanel.classList.toggle('open');
-        if (isOpen) {
-          renderPatItems();
-        }
+        openSubpage('pat');
       });
     }
+
+    // 子页面的「返回 / 关闭」
+    const btnStickerBack = document.getElementById('btn-sticker-back');
+    const btnStickerClose = document.getElementById('btn-sticker-close');
+    const btnPatBack = document.getElementById('btn-pat-back');
+    const btnPatClose = document.getElementById('btn-pat-close');
+
+    if (btnStickerBack) btnStickerBack.addEventListener('click', backToFeatureBar);
+    if (btnStickerClose) btnStickerClose.addEventListener('click', closeToChat);
+    if (btnPatBack) btnPatBack.addEventListener('click', backToFeatureBar);
+    if (btnPatClose) btnPatClose.addEventListener('click', closeToChat);
 
     function renderPatItems() {
       if (!patBody) return;
@@ -258,10 +353,8 @@
         el.className = 'pat-item';
         el.textContent = text;
         el.addEventListener('click', () => {
-          if (patPanel) patPanel.classList.remove('open');
-          if (featurePanel) featurePanel.classList.remove('open');
-          if (btnKaomoji) btnKaomoji.classList.remove('active');
-          if (bottomBar) bottomBar.classList.remove('feature-open');
+          // 发送后直接回到聊天页面
+          closeAllPanels();
 
           appendPatMessage(chatContent, text, null, true, null, true);
           if (!window.isContinuousMode()) {
@@ -284,6 +377,7 @@
           reader.readAsDataURL(file);
         }));
         Promise.all(readPromises).then(imgSrcs => {
+          closeAllPanels();
           imgSrcs.filter(Boolean).forEach(src => appendImageMessage(chatContent, src, true, null, true, currentQuoteData));
           clearQuotePreview();
           triggerOpponentReply();

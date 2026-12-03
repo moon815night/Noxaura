@@ -32,6 +32,9 @@ function refreshAllBubbles() {
 }
 
 function scrollToBottom(chatContent) {
+  if (!chatContent) return;
+  // 表情 / 拍一拍 面板是浮层，聊天区会给面板留出等高的下边距，
+  // 所以直接滚到底，最后一条消息就正好露在面板上方
   chatContent.scrollTop = chatContent.scrollHeight;
 }
 

@@ -113,7 +113,9 @@
     </footer>
   </div>
 
-  <!-- 功能键展开的子页面面板 -->
+  <!-- 输入栏下方的面板区：功能栏 / 表情 / 拍一拍 都从这里展开 -->
+  <div class="panel-area" id="panel-area">
+  <!-- 功能栏（输入栏下方展开） -->
   <div class="feature-panel" id="feature-panel">
     <div class="feature-panel-content">
       <div class="feature-grid">
@@ -259,10 +261,12 @@
     </div>
   </div>
 
-  <!-- 表情面板 -->
+  <!-- 表情子页面（输入栏下方展开） -->
   <div class="sticker-panel" id="sticker-panel">
     <div class="sticker-header">
+      <button class="subpage-nav-btn" id="btn-sticker-back" aria-label="返回功能栏">&lt;</button>
       <div class="sticker-tabs" id="sticker-tabs"></div>
+      <button class="subpage-nav-btn" id="btn-sticker-close" aria-label="关闭表情面板">✕</button>
     </div>
     <div class="sticker-divider">
       <div class="divider-solid"></div>
@@ -271,16 +275,19 @@
     <div class="sticker-body" id="sticker-body"></div>
   </div>
 
-  <!-- 拍一拍面板 -->
+  <!-- 拍一拍子页面（输入栏下方展开） -->
   <div class="pat-panel" id="pat-panel">
     <div class="pat-header">
+      <button class="subpage-nav-btn" id="btn-pat-back" aria-label="返回功能栏">&lt;</button>
       <span class="pat-title">拍一拍</span>
+      <button class="subpage-nav-btn" id="btn-pat-close" aria-label="关闭拍一拍面板">✕</button>
     </div>
     <div class="sticker-divider">
       <div class="divider-solid"></div>
       <div class="divider-dashed"></div>
     </div>
     <div class="pat-body" id="pat-body"></div>
+  </div>
   </div>
 
   <!-- 五、全屏设置面板遮罩 -->
