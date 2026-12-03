@@ -254,6 +254,27 @@
       }, delayMs);
     }
 
+    // 统一的回复调度：
+    // 普通模式 → 立刻回；
+    // 连发模式 → 等你停手 2 秒再回一次（不然每发一条就回一堆，或者干脆不回）
+    let continuousReplyTimer = null;
+
+    function scheduleReply() {
+      if (!isContinuousMode) {
+        clearTimeout(continuousReplyTimer);
+        continuousReplyTimer = null;
+        triggerOpponentReply();
+        return;
+      }
+      clearTimeout(continuousReplyTimer);
+      continuousReplyTimer = setTimeout(() => {
+        continuousReplyTimer = null;
+        triggerOpponentReply();
+      }, 2000);
+    }
+
+    window.scheduleReply = scheduleReply;
+
     // 联系人主动发消息定时检查机制 (20% 概率)
     function setupProactiveTimer() {
       const st = window.SystemState ? window.SystemState.getSettings().replyStrategy : { proactiveProb: 20, proactiveIntervalMin: 10, proactiveIntervalMax: 30, proactiveUnit: 'min' };
@@ -296,8 +317,8 @@
         const res = handleSendText();
         if (res) {
           updateSendBtnState();
-          if (res === true && !isContinuousMode) {
-            triggerOpponentReply();
+          if (res === true) {
+            scheduleReply();
           }
         }
       }
@@ -308,7 +329,7 @@
       if (res) {
         updateSendBtnState();
         if (res === true) {
-          triggerOpponentReply();
+          scheduleReply();
         }
       }
     });
@@ -357,9 +378,7 @@
           closeAllPanels();
 
           appendPatMessage(chatContent, text, null, true, null, true);
-          if (!window.isContinuousMode()) {
-            triggerOpponentReply();
-          }
+          scheduleReply();
         });
         patBody.appendChild(el);
       });
@@ -380,7 +399,7 @@
           closeAllPanels();
           imgSrcs.filter(Boolean).forEach(src => appendImageMessage(chatContent, src, true, null, true, currentQuoteData));
           clearQuotePreview();
-          triggerOpponentReply();
+          scheduleReply();
         });
         albumFileInput.value = '';
       });

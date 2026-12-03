@@ -176,7 +176,9 @@
       if (window.clearQuotePreview) window.clearQuotePreview();
       if (currentTab === 'heart') global.StickerState.recordUsage(s.id);
       
-      if (!window.isContinuousMode()) {
+      if (window.scheduleReply) {
+        window.scheduleReply();
+      } else if (window.triggerReply) {
         window.triggerReply();
       }
     }
