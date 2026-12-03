@@ -16,7 +16,9 @@ function updateBubbleSVG(wrapper) {
 
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
-  const r = 12;
+  // 「正在回复」的气泡要更扁圆，圆角跟着气泡高度走（最高不超过半个高度）
+  const isTyping = wrapper.classList.contains('typing-wrapper');
+  const r = isTyping ? Math.min(17, Math.floor(h / 2)) : 12;
 
   let d = '';
   if (isMe) {
@@ -37,6 +39,129 @@ function scrollToBottom(chatContent) {
   // 所以直接滚到底，最后一条消息就正好露在面板上方
   chatContent.scrollTop = chatContent.scrollHeight;
 }
+
+/* ==================== 「正在回复」气泡 ==================== */
+// 铅笔 + 文字 + 三个点，样式在 css/messages.css 里
+
+const TYPING_TEXT = '小狗正在敲键盘';
+
+const TYPING_PENCIL_SVG = `
+  <svg width="21" height="24" viewBox="0 0 26 30" fill="none" stroke="currentColor"
+       stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g transform="rotate(30 13 13)">
+      <path d="M9.6 5.4Q13 4.4 16.4 5.4L16.1 14.2Q13 15.1 9.9 14.2Z"/>
+      <path d="M9.7 8.6Q13 9.4 16.3 8.6"/>
+      <path d="M9.9 14.2L13 21L16.1 14.2"/>
+      <path d="M11.9 18.4L13 21.3L14.1 18.4" fill="currentColor" stroke="none"/>
+    </g>
+    <path class="pencil-trail" d="M4 24.8c1.6-1.3 3.2 1.3 4.8 0s3.2 1.3 4.8 0"/>
+  </svg>`;
+
+let typingRow = null;
+let typingPending = 0;
+let typingSafetyTimer = null;
+
+function removeTypingRow() {
+  if (!typingRow) return;
+  const row = typingRow;
+  typingRow = null;
+  row.classList.add('typing-hide');
+  setTimeout(() => row.remove(), 200);
+}
+
+/**
+ * 显示「正在回复」气泡（对方那一侧）
+ * 多次调用只会有一个气泡，hide 的次数对上才真正消失
+ */
+function showTypingIndicator() {
+  const chatContent = document.getElementById('chat-content');
+  if (!chatContent) return;
+
+  typingPending++;
+
+  // 兜底：万一回复没来（出错、被中断），20 秒后自己收掉
+  clearTimeout(typingSafetyTimer);
+  typingSafetyTimer = setTimeout(() => {
+    typingPending = 0;
+    removeTypingRow();
+  }, 20000);
+
+  if (typingRow && typingRow.isConnected) {
+    scrollToBottom(chatContent);
+    return;
+  }
+
+  // 上一条还在淡出就先清掉，别叠出两个
+  chatContent.querySelectorAll('.typing-row.typing-hide').forEach(el => el.remove());
+
+  const row = document.createElement('div');
+  row.className = 'msg-row opponent typing-row';
+  row.setAttribute('aria-live', 'polite');
+  row.setAttribute('aria-label', TYPING_TEXT);
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.className = 'dict-checkbox msg-select-checkbox';
+  row.appendChild(checkbox);
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+
+  const col = document.createElement('div');
+  col.className = 'msg-column';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'bubble-wrapper typing-wrapper';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble typing-bubble';
+
+  const pencil = document.createElement('span');
+  pencil.className = 'typing-pencil';
+  pencil.innerHTML = TYPING_PENCIL_SVG;
+  bubble.appendChild(pencil);
+
+  const group = document.createElement('span');
+  group.className = 'typing-bounce';
+
+  const text = document.createElement('span');
+  text.className = 'typing-text';
+  text.textContent = TYPING_TEXT;
+  group.appendChild(text);
+
+  const dots = document.createElement('span');
+  dots.className = 'typing-dots';
+  dots.innerHTML = '<i></i><i></i><i></i>';
+  group.appendChild(dots);
+
+  bubble.appendChild(group);
+  wrapper.appendChild(bubble);
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'bubble-svg');
+  svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  wrapper.appendChild(svg);
+
+  col.appendChild(wrapper);
+  row.appendChild(avatar);
+  row.appendChild(col);
+  chatContent.appendChild(row);
+
+  typingRow = row;
+  updateBubbleSVG(wrapper);
+  setTimeout(() => updateBubbleSVG(wrapper), 0);
+  scrollToBottom(chatContent);
+}
+
+function hideTypingIndicator() {
+  typingPending = Math.max(0, typingPending - 1);
+  if (typingPending > 0) return;
+  clearTimeout(typingSafetyTimer);
+  removeTypingRow();
+}
+
+window.showTypingIndicator = showTypingIndicator;
+window.hideTypingIndicator = hideTypingIndicator;
 
 let lastDisplayedDateKey = null;
 

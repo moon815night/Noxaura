@@ -226,6 +226,10 @@
         return;
       }
 
+      // 你发了消息、确定他要回 → 他的那一侧冒出「小狗正在敲键盘」
+      // （他主动来找你时不显示，不然有点怪）
+      if (sourceMsgId && typeof showTypingIndicator === 'function') showTypingIndicator();
+
       // 「他的」拍一拍：回复里有概率以拍一拍形式出现
       // 内容取自 设置 → 拍一拍 → 「他的」（不想让他拍你，就把他那一侧清空）
       let hisPatText = '';
@@ -241,6 +245,9 @@
         } else {
           replies = [{ type: 'text', val: '嗯。' }];
         }
+
+        // 没有可回的内容，别让「正在回复」一直挂着
+        if (!replies.length && typeof hideTypingIndicator === 'function') hideTypingIndicator();
 
         // 按设置的概率引用用户以前的一条历史消息（文本 / 图片 / 表情）
         let replyQuote = null;
@@ -259,6 +266,9 @@
 
         replies.forEach((item, index) => {
           setTimeout(() => {
+            // 第一条回复到了，收掉「正在回复」
+            if (index === 0 && typeof hideTypingIndicator === 'function') hideTypingIndicator();
+
             // 第一条换成「他的」拍一拍
             if (index === 0 && hisPatText) {
               appendPatMessage(chatContent, hisPatText, null, true, null, false);
