@@ -16,9 +16,7 @@ function updateBubbleSVG(wrapper) {
 
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
-  // 「正在回复」的气泡要更扁圆，圆角跟着气泡高度走（最高不超过半个高度）
-  const isTyping = wrapper.classList.contains('typing-wrapper');
-  const r = isTyping ? Math.min(17, Math.floor(h / 2)) : 12;
+  const r = 12;
 
   let d = '';
   if (isMe) {
@@ -40,8 +38,9 @@ function scrollToBottom(chatContent) {
   chatContent.scrollTop = chatContent.scrollHeight;
 }
 
-/* ==================== 「正在回复」气泡 ==================== */
-// 铅笔 + 文字 + 三个点，样式在 css/messages.css 里
+/* ==================== 「正在回复」 ==================== */
+// 单独浮在聊天区左下角的一枚小便签（不挂进聊天记录、不是消息气泡）
+// 样式和动画在 css/messages.css
 
 const TYPING_TEXT = '小狗正在敲键盘';
 
@@ -57,111 +56,108 @@ const TYPING_PENCIL_SVG = `
     <path class="pencil-trail" d="M4 24.8c1.6-1.3 3.2 1.3 4.8 0s3.2 1.3 4.8 0"/>
   </svg>`;
 
-let typingRow = null;
+let typingEl = null;
 let typingPending = 0;
 let typingSafetyTimer = null;
+let typingObserver = null;
 
-function removeTypingRow() {
-  if (!typingRow) return;
-  const row = typingRow;
-  typingRow = null;
-  row.classList.add('typing-hide');
-  setTimeout(() => row.remove(), 200);
+// 贴在聊天区左下角：算出聊天区底边到整个 app 底边的距离
+function placeTypingFloat() {
+  if (!typingEl || !typingEl.isConnected) return;
+  const app = document.querySelector('.chat-app');
+  const chat = document.getElementById('chat-content');
+  if (!app || !chat) return;
+  const appRect = app.getBoundingClientRect();
+  const chatRect = chat.getBoundingClientRect();
+  const offset = Math.max(8, Math.round(appRect.bottom - chatRect.bottom) + 8);
+  typingEl.style.bottom = `${offset}px`;
 }
 
-/**
- * 显示「正在回复」气泡（对方那一侧）
- * 多次调用只会有一个气泡，hide 的次数对上才真正消失
- */
+function removeTypingFloat() {
+  if (!typingEl) return;
+  const el = typingEl;
+  typingEl = null;
+  el.classList.add('typing-hide');
+  clearTypingSpace();
+  setTimeout(() => el.remove(), 200);
+}
+
 function showTypingIndicator() {
-  const chatContent = document.getElementById('chat-content');
-  if (!chatContent) return;
+  const app = document.querySelector('.chat-app');
+  if (!app) return;
 
   typingPending++;
 
-  // 兜底：万一回复没来（出错、被中断），20 秒后自己收掉
+  // 兜底：万一回复没来，20 秒后自己收掉
   clearTimeout(typingSafetyTimer);
   typingSafetyTimer = setTimeout(() => {
     typingPending = 0;
-    removeTypingRow();
+    removeTypingFloat();
   }, 20000);
 
-  if (typingRow && typingRow.isConnected) {
-    scrollToBottom(chatContent);
+  if (typingEl && typingEl.isConnected) {
+    placeTypingFloat();
     return;
   }
 
-  // 上一条还在淡出就先清掉，别叠出两个
-  chatContent.querySelectorAll('.typing-row.typing-hide').forEach(el => el.remove());
+  // 上一条还在淡出就先清掉
+  app.querySelectorAll('.typing-float.typing-hide').forEach(el => el.remove());
 
-  const row = document.createElement('div');
-  row.className = 'msg-row opponent typing-row';
-  row.setAttribute('aria-live', 'polite');
-  row.setAttribute('aria-label', TYPING_TEXT);
-
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.className = 'dict-checkbox msg-select-checkbox';
-  row.appendChild(checkbox);
-
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-
-  const col = document.createElement('div');
-  col.className = 'msg-column';
-
-  const wrapper = document.createElement('div');
-  wrapper.className = 'bubble-wrapper typing-wrapper';
-
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble typing-bubble';
+  const el = document.createElement('div');
+  el.className = 'typing-float';
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-label', TYPING_TEXT);
 
   const pencil = document.createElement('span');
   pencil.className = 'typing-pencil';
   pencil.innerHTML = TYPING_PENCIL_SVG;
-  bubble.appendChild(pencil);
-
-  const group = document.createElement('span');
-  group.className = 'typing-bounce';
 
   const text = document.createElement('span');
   text.className = 'typing-text';
   text.textContent = TYPING_TEXT;
-  group.appendChild(text);
 
   const dots = document.createElement('span');
   dots.className = 'typing-dots';
   dots.innerHTML = '<i></i><i></i><i></i>';
-  group.appendChild(dots);
 
-  bubble.appendChild(group);
-  wrapper.appendChild(bubble);
+  el.appendChild(pencil);
+  el.appendChild(text);
+  el.appendChild(dots);
+  app.appendChild(el);
 
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'bubble-svg');
-  svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
-  wrapper.appendChild(svg);
+  typingEl = el;
+  placeTypingFloat();
 
-  col.appendChild(wrapper);
-  row.appendChild(avatar);
-  row.appendChild(col);
-  chatContent.appendChild(row);
+  // 底部留出位置，别把最后一条消息压住
+  const chatEl = document.getElementById('chat-content');
+  if (chatEl) {
+    chatEl.classList.add('typing-space');
+    scrollToBottom(chatEl);
+  }
 
-  typingRow = row;
-  updateBubbleSVG(wrapper);
-  setTimeout(() => updateBubbleSVG(wrapper), 0);
-  scrollToBottom(chatContent);
+  // 输入栏变高（引用条）、面板开关、转屏时，重新贴到底部
+  const chat = document.getElementById('chat-content');
+  if (window.ResizeObserver && chat && !typingObserver) {
+    typingObserver = new ResizeObserver(() => placeTypingFloat());
+    typingObserver.observe(chat);
+  }
 }
 
 function hideTypingIndicator() {
   typingPending = Math.max(0, typingPending - 1);
   if (typingPending > 0) return;
   clearTimeout(typingSafetyTimer);
-  removeTypingRow();
+  removeTypingFloat();
+}
+
+function clearTypingSpace() {
+  const chatEl = document.getElementById('chat-content');
+  if (chatEl) chatEl.classList.remove('typing-space');
 }
 
 window.showTypingIndicator = showTypingIndicator;
 window.hideTypingIndicator = hideTypingIndicator;
+window.placeTypingFloat = placeTypingFloat;
 
 let lastDisplayedDateKey = null;
 

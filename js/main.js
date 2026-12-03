@@ -43,7 +43,7 @@
     // 连发模式标记
     let isContinuousMode = false;
 
-    window.addEventListener('resize', () => { refreshAllBubbles(); syncPanelAreaHeight(); });
+    window.addEventListener('resize', () => { refreshAllBubbles(); syncPanelAreaHeight(); if (window.placeTypingFloat) window.placeTypingFloat(); });
     window.addEventListener('load', () => { refreshAllBubbles(); syncPanelAreaHeight(); });
     setTimeout(refreshAllBubbles, 50);
 
