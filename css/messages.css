@@ -318,24 +318,22 @@
 
 
 /* ==================== 正在回复（小狗正在敲键盘） ==================== */
-/* 不挂进聊天记录、不是消息气泡：单独浮在聊天区左下角的一枚小便签 */
+/* 不挂进聊天记录、不是消息气泡：聊天区左下角一只用手绘线条画出来的小狗 */
+
 .typing-float {
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
   bottom: 70px;
   z-index: 30;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px 7px 9px;
-  border-radius: 15px;
-  background-color: rgba(252, 250, 242, 0.95);
-  border: 1px solid rgba(119, 92, 85, 0.16);
-  box-shadow: 0 4px 12px rgba(119, 92, 85, 0.1);
+  padding: 37px 18px 14px 19px;
   color: var(--color-stroke-bubble);
   pointer-events: none;
   user-select: none;
   animation: typingFloatIn 0.24s cubic-bezier(0.32, 0.72, 0, 1) both;
+  filter: drop-shadow(0 3px 5px rgba(119, 92, 85, 0.13));
 }
 
 .typing-float.typing-hide {
@@ -349,61 +347,41 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* 铅笔：一直在写字的涂鸦风 */
-.typing-pencil {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--color-stroke-bubble);
-  transform-origin: 70% 78%;
-  animation: typingPencilWrite 1.2s ease-in-out infinite;
+/* 小狗头：米色填充 + 棕色粗线，虚线长度故意不等，看起来像手抖着画的 */
+.typing-dog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
 }
 
-.typing-pencil svg {
-  display: block;
-}
-
-/* 铅笔尖底下的那道墨迹，一笔一笔划出来 */
-.typing-pencil .pencil-trail {
-  opacity: 0.5;
-  stroke-dasharray: 18 18;
-  animation: typingPencilTrail 1.2s linear infinite;
-}
-
-@keyframes typingPencilWrite {
-  0%   { transform: rotate(-12deg) translate(0, 0); }
-  20%  { transform: rotate(-3deg) translate(0.9px, -1px); }
-  40%  { transform: rotate(-10deg) translate(0.2px, -0.2px); }
-  60%  { transform: rotate(-2deg) translate(1px, -0.8px); }
-  80%  { transform: rotate(-11deg) translate(0, 0); }
-  100% { transform: rotate(-12deg) translate(0, 0); }
-}
-
-@keyframes typingPencilTrail {
-  0%   { stroke-dashoffset: 18; opacity: 0.3; }
-  55%  { stroke-dashoffset: 0; opacity: 0.95; }
-  80%  { stroke-dashoffset: 0; opacity: 0.95; }
-  100% { stroke-dashoffset: 18; opacity: 0.3; }
+.typing-dog path {
+  fill: #fdfaf2;
+  fill-opacity: 0.97;
+  stroke: var(--color-stroke-bubble);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 17 4.5 3 5 10 4.5 6 5.5;
 }
 
 .typing-text {
+  position: relative;
+  z-index: 1;
   font-size: 12.5px;
   line-height: 1;
   letter-spacing: 0.4px;
   color: var(--color-stroke-bubble);
   white-space: nowrap;
-  /* 跟三个点同一个周期，幅度小一点，像被波浪轻轻带起来 */
-  animation: typingTextBob 1.2s ease-in-out infinite;
 }
 
-@keyframes typingTextBob {
-  0%, 100% { transform: translateY(0.6px); }
-  50%      { transform: translateY(-1px); }
-}
-
-/* 三个实心点：同一个周期、相位各差 120°，走成一道波浪 */
+/* 三个实心点：同一个周期、相位各差 120°，走成一道波浪（整个提示里只有它在动） */
 .typing-dots {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -425,21 +403,18 @@
 .typing-dots i:nth-child(3) { animation-delay: 0s; }
 
 @keyframes typingWave {
-  0%, 100% { transform: translateY(2.4px); opacity: 0.55; }
-  50%      { transform: translateY(-3.6px); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .typing-pencil,
-  .typing-pencil .pencil-trail,
-  .typing-text,
-  .typing-dots i,
-  .typing-float {
-    animation: none;
-  }
+  0%, 100% { transform: translateY(2.2px); opacity: 0.55; }
+  50%      { transform: translateY(-3.4px); opacity: 1; }
 }
 
 /* 浮层出现时，聊天区底部留出一点位置，最后一条消息不会被它压住 */
 .chat-content.typing-space {
-  padding-bottom: 58px;
+  padding-bottom: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots i,
+  .typing-float {
+    animation: none;
+  }
 }

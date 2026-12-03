@@ -44,22 +44,68 @@ function scrollToBottom(chatContent) {
 
 const TYPING_TEXT = '小狗正在敲键盘';
 
-const TYPING_PENCIL_SVG = `
-  <svg width="21" height="24" viewBox="0 0 26 30" fill="none" stroke="currentColor"
-       stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <g transform="rotate(30 13 13)">
-      <path d="M9.6 5.4Q13 4.4 16.4 5.4L16.1 14.2Q13 15.1 9.9 14.2Z"/>
-      <path d="M9.7 8.6Q13 9.4 16.3 8.6"/>
-      <path d="M9.9 14.2L13 21L16.1 14.2"/>
-      <path d="M11.9 18.4L13 21.3L14.1 18.4" fill="currentColor" stroke="none"/>
-    </g>
-    <path class="pencil-trail" d="M4 24.8c1.6-1.3 3.2 1.3 4.8 0s3.2 1.3 4.8 0"/>
-  </svg>`;
+/**
+ * 手绘小狗头轮廓：两只耳朵 + 抖动的脑袋
+ * 比例都是相对宽高的，所以文字变长也能套住
+ */
+function buildDogPath(W, H) {
+  const x = (f) => +(W * f).toFixed(1);
+  const y = (f) => +(H * f).toFixed(1);
+
+  // 两只三角耳的中心与宽度（占宽度的比例）
+  const earW = 0.20;
+  const L = { o: 0.22 - earW / 2, i: 0.22 + earW / 2, tip: 0.22 - earW * 0.05 };
+  const R = { o: 0.78 - earW / 2, i: 0.78 + earW / 2, tip: 0.78 + earW * 0.05 };
+  const tipY = 0.02;
+  const notchY = 0.44;
+
+  return [
+    // 左脸颊，顺时针
+    `M ${x(0.045)} ${y(0.64)}`,
+    `Q ${x(0.018)} ${y(0.50)} ${x(0.06)} ${y(0.43)}`,
+    `Q ${x(0.10)} ${y(0.385)} ${x(L.o)} ${y(0.395)}`,
+    // 左耳外侧斜上去
+    `C ${x(L.o - 0.005)} ${y(0.30)} ${x(L.tip - 0.02)} ${y(tipY + 0.10)} ${x(L.tip)} ${y(tipY)}`,
+    // 耳尖
+    `C ${x(L.tip + 0.015)} ${y(tipY - 0.02)} ${x(L.tip + 0.04)} ${y(tipY + 0.02)} ${x(L.i)} ${y(0.30)}`,
+    `C ${x(L.i + 0.005)} ${y(0.36)} ${x(L.i)} ${y(0.39)} ${x(L.i)} ${y(0.42)}`,
+    // 耳根凹口
+    `Q ${x(L.i + 0.005)} ${y(notchY)} ${x(L.i + 0.055)} ${y(notchY + 0.005)}`,
+    // 额头
+    `Q ${x(0.46)} ${y(notchY + 0.01)} ${x(0.50)} ${y(notchY - 0.01)}`,
+    `Q ${x(0.55)} ${y(notchY - 0.03)} ${x(R.o - 0.02)} ${y(0.42)}`,
+    // 右耳
+    `C ${x(R.o - 0.01)} ${y(0.36)} ${x(R.o + 0.005)} ${y(0.30)} ${x(R.tip - 0.03)} ${y(tipY + 0.05)}`,
+    `C ${x(R.tip - 0.01)} ${y(tipY + 0.01)} ${x(R.tip + 0.01)} ${y(tipY - 0.02)} ${x(R.tip + 0.02)} ${y(tipY + 0.01)}`,
+    `C ${x(R.tip + 0.03)} ${y(tipY + 0.10)} ${x(R.i - 0.005)} ${y(0.32)} ${x(R.i)} ${y(0.40)}`,
+    // 右脸颊
+    `Q ${x(0.90)} ${y(0.41)} ${x(0.945)} ${y(0.46)}`,
+    `Q ${x(0.99)} ${y(0.55)} ${x(0.95)} ${y(0.65)}`,
+    `Q ${x(0.90)} ${y(0.81)} ${x(0.78)} ${y(0.875)}`,
+    // 下巴
+    `Q ${x(0.62)} ${y(0.965)} ${x(0.48)} ${y(0.955)}`,
+    `Q ${x(0.27)} ${y(0.945)} ${x(0.14)} ${y(0.88)}`,
+    `Q ${x(0.028)} ${y(0.82)} ${x(0.045)} ${y(0.64)}`,
+    'Z'
+  ].join(' ');
+}
 
 let typingEl = null;
 let typingPending = 0;
 let typingSafetyTimer = null;
 let typingObserver = null;
+
+// 按当前尺寸画狗头框
+function drawTypingDog() {
+  if (!typingEl || !typingEl.isConnected) return;
+  const svg = typingEl.querySelector('.typing-dog');
+  if (!svg) return;
+  const W = typingEl.offsetWidth;
+  const H = typingEl.offsetHeight;
+  if (!W || !H) return;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.querySelector('path').setAttribute('d', buildDogPath(W, H));
+}
 
 // 贴在聊天区左下角：算出聊天区底边到整个 app 底边的距离
 function placeTypingFloat() {
@@ -108,9 +154,11 @@ function showTypingIndicator() {
   el.setAttribute('aria-live', 'polite');
   el.setAttribute('aria-label', TYPING_TEXT);
 
-  const pencil = document.createElement('span');
-  pencil.className = 'typing-pencil';
-  pencil.innerHTML = TYPING_PENCIL_SVG;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('class', 'typing-dog');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.appendChild(document.createElementNS(svgNS, 'path'));
 
   const text = document.createElement('span');
   text.className = 'typing-text';
@@ -120,12 +168,13 @@ function showTypingIndicator() {
   dots.className = 'typing-dots';
   dots.innerHTML = '<i></i><i></i><i></i>';
 
-  el.appendChild(pencil);
+  el.appendChild(svg);
   el.appendChild(text);
   el.appendChild(dots);
   app.appendChild(el);
 
   typingEl = el;
+  drawTypingDog();
   placeTypingFloat();
 
   // 底部留出位置，别把最后一条消息压住
@@ -138,7 +187,7 @@ function showTypingIndicator() {
   // 输入栏变高（引用条）、面板开关、转屏时，重新贴到底部
   const chat = document.getElementById('chat-content');
   if (window.ResizeObserver && chat && !typingObserver) {
-    typingObserver = new ResizeObserver(() => placeTypingFloat());
+    typingObserver = new ResizeObserver(() => { placeTypingFloat(); drawTypingDog(); });
     typingObserver.observe(chat);
   }
 }
@@ -158,6 +207,7 @@ function clearTypingSpace() {
 window.showTypingIndicator = showTypingIndicator;
 window.hideTypingIndicator = hideTypingIndicator;
 window.placeTypingFloat = placeTypingFloat;
+window.redrawTypingDog = drawTypingDog;
 
 let lastDisplayedDateKey = null;
 
