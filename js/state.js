@@ -70,7 +70,20 @@
       proactiveProb: 20,
       proactiveIntervalMin: 10,
       proactiveIntervalMax: 30,
-      proactiveUnit: 'min'
+      proactiveUnit: 'min',
+      // 已读不回
+      noReplyProb: 5,
+      noReplyMark: '●',
+      noReplyColor: '#e05252',
+      // 其他概率
+      quoteProb: 10,
+      patInReplyProb: 25,
+      // 拍一拍
+      patBackProb: 70,
+      patProactiveProb: 20,
+      patProactiveMin: 30,
+      patProactiveMax: 60,
+      patProactiveUnit: 'min'
     }
   };
 

@@ -172,15 +172,16 @@
     function sendSticker(s) {
       const chatContent = document.getElementById('chat-content');
       const quoteData = window.getCurrentQuoteData ? window.getCurrentQuoteData() : null;
-      appendStickerMessage(chatContent, s.src, true, null, true, quoteData);
+      const msgId = appendStickerMessage(chatContent, s.src, true, null, true, quoteData);
       if (window.clearQuotePreview) window.clearQuotePreview();
       if (currentTab === 'heart') global.StickerState.recordUsage(s.id);
-      
-      if (window.scheduleReply) {
-        window.scheduleReply();
-      } else if (window.triggerReply) {
-        window.triggerReply();
-      }
+
+      if (window.noteSentMessage) window.noteSentMessage(msgId);
+
+      // 连发模式：只发不回，等他回要按发送键
+      if (window.isContinuousMode && window.isContinuousMode()) return;
+      if (window.replyToMessage) window.replyToMessage(msgId);
+      else if (window.triggerReply) window.triggerReply(msgId);
     }
 
     function confirmDelete() {

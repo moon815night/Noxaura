@@ -132,6 +132,22 @@
     setVal('sys-proactive-min', s.replyStrategy.proactiveIntervalMin);
     setVal('sys-proactive-max', s.replyStrategy.proactiveIntervalMax);
     setVal('sys-proactive-unit', s.replyStrategy.proactiveUnit);
+    setVal('sys-noreply-prob', s.replyStrategy.noReplyProb);
+    setVal('sys-noreply-mark', s.replyStrategy.noReplyMark);
+    setVal('sys-noreply-color', s.replyStrategy.noReplyColor || '#e05252');
+    setVal('sys-quote-prob', s.replyStrategy.quoteProb);
+    setVal('sys-patreply-prob', s.replyStrategy.patInReplyProb);
+    setVal('sys-patback-prob', s.replyStrategy.patBackProb);
+    setVal('sys-patpro-prob', s.replyStrategy.patProactiveProb);
+    setVal('sys-patpro-min', s.replyStrategy.patProactiveMin);
+    setVal('sys-patpro-max', s.replyStrategy.patProactiveMax);
+    setVal('sys-patpro-unit', s.replyStrategy.patProactiveUnit);
+  }
+
+  function clampPct(v, fallback) {
+    const n = parseFloat(v);
+    if (isNaN(n)) return fallback;
+    return Math.max(0, Math.min(100, n));
   }
 
   function saveAllFormValuesToState() {
@@ -173,7 +189,17 @@
         proactiveProb: parseInt(getVal('sys-proactive-prob')) || 20,
         proactiveIntervalMin: parseFloat(getVal('sys-proactive-min')) || 10,
         proactiveIntervalMax: parseFloat(getVal('sys-proactive-max')) || 30,
-        proactiveUnit: getVal('sys-proactive-unit') || 'min'
+        proactiveUnit: getVal('sys-proactive-unit') || 'min',
+        noReplyProb: clampPct(getVal('sys-noreply-prob'), 5),
+        noReplyMark: getVal('sys-noreply-mark') || '●',
+        noReplyColor: getVal('sys-noreply-color') || '#e05252',
+        quoteProb: clampPct(getVal('sys-quote-prob'), 10),
+        patInReplyProb: clampPct(getVal('sys-patreply-prob'), 25),
+        patBackProb: clampPct(getVal('sys-patback-prob'), 70),
+        patProactiveProb: clampPct(getVal('sys-patpro-prob'), 20),
+        patProactiveMin: parseFloat(getVal('sys-patpro-min')) || 30,
+        patProactiveMax: parseFloat(getVal('sys-patpro-max')) || 60,
+        patProactiveUnit: getVal('sys-patpro-unit') || 'min'
       }
     });
   }
@@ -361,7 +387,7 @@
     });
 
     // 回复策略
-    ['sys-reply-delay-min', 'sys-reply-delay-max', 'sys-reply-count-min', 'sys-reply-count-max', 'sys-proactive-prob', 'sys-proactive-min', 'sys-proactive-max', 'sys-proactive-unit'].forEach(id => {
+    ['sys-reply-delay-min', 'sys-reply-delay-max', 'sys-reply-count-min', 'sys-reply-count-max', 'sys-proactive-prob', 'sys-proactive-min', 'sys-proactive-max', 'sys-proactive-unit', 'sys-noreply-prob', 'sys-noreply-mark', 'sys-noreply-color', 'sys-quote-prob', 'sys-patreply-prob', 'sys-patback-prob', 'sys-patpro-prob', 'sys-patpro-min', 'sys-patpro-max', 'sys-patpro-unit'].forEach(id => {
       onInput(id, markDirty);
     });
   }

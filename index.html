@@ -6,19 +6,19 @@
   <title>夜的光晕</title>
   
   <!-- CSS 资源引入 -->
-  <link rel="stylesheet" href="css/theme.css?v=1203c">
-  <link rel="stylesheet" href="css/base.css?v=1203c">
-  <link rel="stylesheet" href="css/layout.css?v=1203c">
-  <link rel="stylesheet" href="css/components.css?v=1203c">
-  <link rel="stylesheet" href="css/messages.css?v=1203c">
-  <link rel="stylesheet" href="css/settings.css?v=1203c">
-  <link rel="stylesheet" href="css/dict.css?v=1203c">
-  <link rel="stylesheet" href="css/sticker.css?v=1203c">
-  <link rel="stylesheet" href="css/data.css?v=1203c">
-  <link rel="stylesheet" href="css/system.css?v=1203c">
-  <link rel="stylesheet" href="css/pat.css?v=1203c">
-  <link rel="stylesheet" href="css/home.css?v=1203c">
-  <link rel="stylesheet" href="css/style.css?v=1203c">
+  <link rel="stylesheet" href="css/theme.css?v=1203e">
+  <link rel="stylesheet" href="css/base.css?v=1203e">
+  <link rel="stylesheet" href="css/layout.css?v=1203e">
+  <link rel="stylesheet" href="css/components.css?v=1203e">
+  <link rel="stylesheet" href="css/messages.css?v=1203e">
+  <link rel="stylesheet" href="css/settings.css?v=1203e">
+  <link rel="stylesheet" href="css/dict.css?v=1203e">
+  <link rel="stylesheet" href="css/sticker.css?v=1203e">
+  <link rel="stylesheet" href="css/data.css?v=1203e">
+  <link rel="stylesheet" href="css/system.css?v=1203e">
+  <link rel="stylesheet" href="css/pat.css?v=1203e">
+  <link rel="stylesheet" href="css/home.css?v=1203e">
+  <link rel="stylesheet" href="css/style.css?v=1203e">
 
   <!-- 兜底：功能页全屏（防止外部样式被浏览器缓存后不生效） -->
   <style>
@@ -1152,10 +1152,12 @@
               </div>
               <div class="system-item-row">
                 <span class="system-label">回复条数：</span>
-                <input type="number" class="system-input-field short" id="sys-reply-count-min" min="1" max="10" value="1">
-                <span>至</span>
-                <input type="number" class="system-input-field short" id="sys-reply-count-max" min="1" max="10" value="3">
-                <span>条 (1-10)</span>
+                <span class="row-group">
+                  <input type="number" class="system-input-field short" id="sys-reply-count-min" min="1" max="10" value="1">
+                  <span>至</span>
+                  <input type="number" class="system-input-field short" id="sys-reply-count-max" min="1" max="10" value="3">
+                  <span>条</span>
+                </span>
               </div>
               <div class="system-item-row">
                 <span class="system-label">主动消息：</span>
@@ -1165,13 +1167,75 @@
               </div>
               <div class="system-item-row">
                 <span class="system-label">主动间隔：</span>
-                <input type="number" class="system-input-field short" id="sys-proactive-min" value="10">
-                <span>至</span>
-                <input type="number" class="system-input-field short" id="sys-proactive-max" value="30">
-                <select class="system-input-field" id="sys-proactive-unit">
-                  <option value="min">分钟</option>
-                  <option value="hour">小时</option>
-                </select>
+                <span class="row-group">
+                  <input type="number" class="system-input-field short" id="sys-proactive-min" value="10">
+                  <span>至</span>
+                  <input type="number" class="system-input-field short" id="sys-proactive-max" value="30">
+                  <select class="system-input-field" id="sys-proactive-unit">
+                    <option value="min">分钟</option>
+                    <option value="hour">小时</option>
+                  </select>
+                </span>
+              </div>
+            </div>
+
+            <div class="system-card-block">
+              <div class="system-block-sub">已读不回</div>
+              <div class="system-item-row">
+                <span class="system-label">概率：</span>
+                <span class="row-group">
+                  <input type="number" class="system-input-field short" id="sys-noreply-prob" min="0" max="100" value="5">
+                  <span>%</span>
+                </span>
+              </div>
+              <div class="system-item-row" style="margin-top:8px">
+                <span class="system-label">标记：</span>
+                <span class="row-group">
+                  <input type="text" class="system-input-field" id="sys-noreply-mark" maxlength="8" value="●" placeholder="● 或 已读不回" style="max-width:110px">
+                  <input type="color" class="system-color-input" id="sys-noreply-color" value="#e05252" aria-label="标记颜色">
+                </span>
+              </div>
+              <div class="system-hint">不回你的时候，消息时间左边会显示这个标记，可以改成文字或别的符号</div>
+            </div>
+
+            <div class="system-card-block">
+              <div class="system-block-sub">其他概率</div>
+              <div class="system-item-row">
+                <span class="system-label">引用你以前的某条消息：</span>
+                <input type="number" class="system-input-field short" id="sys-quote-prob" min="0" max="100" value="10">
+                <span>%</span>
+              </div>
+              <div class="system-item-row">
+                <span class="system-label">回复里夹带「他拍你」：</span>
+                <input type="number" class="system-input-field short" id="sys-patreply-prob" min="0" max="100" value="25">
+                <span>%</span>
+              </div>
+            </div>
+
+            <div class="system-card-block">
+              <div class="system-block-sub">拍一拍反应</div>
+              <div class="system-item-row">
+                <span class="system-label">你拍他 → 他回拍：</span>
+                <input type="number" class="system-input-field short" id="sys-patback-prob" min="0" max="100" value="70">
+                <span>%</span>
+              </div>
+              <div class="system-item-row">
+                <span class="system-label">他主动拍你：</span>
+                <span>概率</span>
+                <input type="number" class="system-input-field short" id="sys-patpro-prob" min="0" max="100" value="20">
+                <span>%</span>
+              </div>
+              <div class="system-item-row">
+                <span class="system-label">主动间隔：</span>
+                <span class="row-group">
+                  <input type="number" class="system-input-field short" id="sys-patpro-min" value="30">
+                  <span>至</span>
+                  <input type="number" class="system-input-field short" id="sys-patpro-max" value="60">
+                  <select class="system-input-field" id="sys-patpro-unit">
+                    <option value="min">分钟</option>
+                    <option value="hour">小时</option>
+                  </select>
+                </span>
               </div>
             </div>
           </div>
@@ -1432,16 +1496,16 @@
 <input type="file" id="data-json-input" accept=".json" style="display: none;">
 
 <!-- JS 引入 -->
-<script src="js/modal.js?v=1203c" defer></script>
-<script src="js/state.js?v=1203c" defer></script>
-<script src="js/ui.js?v=1203c" defer></script>
-<script src="js/dict.js?v=1203c" defer></script>
-<script src="js/sticker.js?v=1203c" defer></script>
-<script src="js/system.js?v=1203c" defer></script>
-<script src="js/data.js?v=1203c" defer></script>
-<script src="js/pat.js?v=1203c" defer></script>
-<script src="js/message-menu.js?v=1203c" defer></script>
-<script src="js/home.js?v=1203c" defer></script>
-<script src="js/main.js?v=1203c" defer></script>
+<script src="js/modal.js?v=1203e" defer></script>
+<script src="js/state.js?v=1203e" defer></script>
+<script src="js/ui.js?v=1203e" defer></script>
+<script src="js/dict.js?v=1203e" defer></script>
+<script src="js/sticker.js?v=1203e" defer></script>
+<script src="js/system.js?v=1203e" defer></script>
+<script src="js/data.js?v=1203e" defer></script>
+<script src="js/pat.js?v=1203e" defer></script>
+<script src="js/message-menu.js?v=1203e" defer></script>
+<script src="js/home.js?v=1203e" defer></script>
+<script src="js/main.js?v=1203e" defer></script>
 </body>
 </html>

@@ -443,3 +443,36 @@
   padding: max(14px, env(safe-area-inset-top)) max(16px, calc((100% - 640px) / 2))
            max(16px, env(safe-area-inset-bottom)) max(16px, calc((100% - 640px) / 2));
 }
+
+
+/* 颜色选择器（已读不回标记用） */
+.system-color-input {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1.2px solid rgba(119, 92, 85, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.system-color-input::-webkit-color-swatch-wrapper { padding: 2px; }
+.system-color-input::-webkit-color-swatch { border: none; border-radius: 5px; }
+
+/* 设置项下面的小提示 */
+.system-hint {
+  font-size: 10.5px;
+  color: #a09189;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+
+/* 设置行里的一组控件：整体换行，不拆散 */
+.row-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}

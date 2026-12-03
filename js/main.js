@@ -197,20 +197,40 @@
     chatInput.addEventListener('input', updateSendBtnState);
 
     // 触发对方回复逻辑（读取系统回复策略参数，含 10% 概率引用用户消息）
-    function triggerOpponentReply() {
-      const st = window.SystemState ? window.SystemState.getSettings().replyStrategy : { minDelay: 2, maxDelay: 5, replyCountMin: 1, replyCountMax: 3 };
-      const minMs = (st.minDelay || 2) * 1000;
-      const maxMs = (st.maxDelay || 5) * 1000;
+    function getStrategy() {
+      const st = window.SystemState ? window.SystemState.getSettings().replyStrategy : {};
+      return st || {};
+    }
+
+    // 数字兜底：设置里没填就用默认值
+    function num(v, fallback) {
+      const n = parseFloat(v);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function triggerOpponentReply(sourceMsgId) {
+      const st = getStrategy();
+      const minMs = num(st.minDelay, 2) * 1000;
+      const maxMs = Math.max(minMs, num(st.maxDelay, 5) * 1000);
       const delayMs = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
 
-      const cMin = st.replyCountMin || 1;
-      const cMax = st.replyCountMax || 3;
+      const cMin = Math.max(1, num(st.replyCountMin, 1));
+      const cMax = Math.max(cMin, num(st.replyCountMax, 3));
       const count = Math.floor(Math.random() * (cMax - cMin + 1)) + cMin;
 
-      // 「他的」拍一拍：对方回复时有 25% 概率以拍一拍形式出现
+      // 已读不回：不回，并在你那条消息的时间左边打个标记
+      const noReplyProb = num(st.noReplyProb, 5);
+      if (sourceMsgId && noReplyProb > 0 && Math.random() * 100 < noReplyProb) {
+        if (typeof applyNoReplyMark === 'function') applyNoReplyMark(sourceMsgId);
+        if (window.ChatState) window.ChatState.updateMessage(sourceMsgId, { noReply: true });
+        return;
+      }
+
+      // 「他的」拍一拍：回复里有概率以拍一拍形式出现
       // 内容取自 设置 → 拍一拍 → 「他的」（不想让他拍你，就把他那一侧清空）
       let hisPatText = '';
-      if (window.PatState && Math.random() < 0.25) {
+      const patInReplyProb = num(st.patInReplyProb, 25);
+      if (window.PatState && patInReplyProb > 0 && Math.random() * 100 < patInReplyProb) {
         hisPatText = window.PatState.getRandomText('his');
       }
 
@@ -222,9 +242,10 @@
           replies = [{ type: 'text', val: '嗯。' }];
         }
 
-        // 10% 概率引用用户以前的所有历史消息（包括文本、图片、表情）
+        // 按设置的概率引用用户以前的一条历史消息（文本 / 图片 / 表情）
         let replyQuote = null;
-        if (Math.random() < 0.1 && window.ChatState) {
+        const quoteProb = num(st.quoteProb, 10);
+        if (quoteProb > 0 && Math.random() * 100 < quoteProb && window.ChatState) {
           const userMsgs = window.ChatState.getHistory().filter(m => m.isMe);
           if (userMsgs.length > 0) {
             const targetMsg = userMsgs[Math.floor(Math.random() * userMsgs.length)];
@@ -254,26 +275,51 @@
       }, delayMs);
     }
 
-    // 统一的回复调度：
-    // 普通模式 → 立刻回；
-    // 连发模式 → 等你停手 2 秒再回一次（不然每发一条就回一堆，或者干脆不回）
-    let continuousReplyTimer = null;
+    // 最近一条自己发的消息（连发时点发送键，用它定位"哪条被已读不回"）
+    let lastSentMsgId = null;
 
-    function scheduleReply() {
-      if (!isContinuousMode) {
-        clearTimeout(continuousReplyTimer);
-        continuousReplyTimer = null;
-        triggerOpponentReply();
-        return;
-      }
-      clearTimeout(continuousReplyTimer);
-      continuousReplyTimer = setTimeout(() => {
-        continuousReplyTimer = null;
-        triggerOpponentReply();
-      }, 2000);
+    // 让对面回一次；msgId 用来标记「已读不回」
+    function replyForMsg(msgId) {
+      triggerOpponentReply(msgId || lastSentMsgId);
     }
 
-    window.scheduleReply = scheduleReply;
+    window.replyToMessage = triggerOpponentReply;
+    window.replyForMsg = replyForMsg;
+    // 表情等别的模块发的消息，也记一下"最近一条"，连发时点发送键要用
+    window.noteSentMessage = (id) => { if (id) lastSentMsgId = id; };
+
+    // 我拍他之后：按设置的概率回拍
+    function rollPatBack() {
+      const st = getStrategy();
+      const prob = num(st.patBackProb, 70);
+      if (prob <= 0 || !window.PatState) return;
+      if (Math.random() * 100 >= prob) return;
+      const delay = 1200 + Math.random() * 2000;
+      setTimeout(() => {
+        const hisText = window.PatState.getRandomText('his');
+        if (!hisText) return;
+        appendPatMessage(chatContent, hisText, null, true, null, false);
+      }, delay);
+    }
+
+    // 他不说话时，隔一段时间有概率主动拍你
+    function setupProactivePatTimer() {
+      const st = getStrategy();
+      const mult = st.patProactiveUnit === 'hour' ? 3600000 : 60000;
+      const minMs = Math.max(1000, num(st.patProactiveMin, 30) * mult);
+      const maxMs = Math.max(minMs, num(st.patProactiveMax, 60) * mult);
+      const wait = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+
+      setTimeout(() => {
+        const prob = num(getStrategy().patProactiveProb, 20);
+        if (Math.random() * 100 < prob && window.PatState) {
+          const hisText = window.PatState.getRandomText('his');
+          if (hisText) appendPatMessage(chatContent, hisText, null, true, null, false);
+        }
+        setupProactivePatTimer();
+      }, wait);
+    }
+    setupProactivePatTimer();
 
     // 联系人主动发消息定时检查机制 (20% 概率)
     function setupProactiveTimer() {
@@ -295,7 +341,7 @@
 
     function handleSendText() {
       const text = chatInput.value.trim();
-      if (!text) return false;
+      if (!text) return null;
 
       // 如果处于二次编辑状态，原地修改该消息（不触发新的回复）
       if (currentEditMsgId) {
@@ -303,24 +349,23 @@
         updateMessageInDOM(currentEditMsgId, text);
         currentEditMsgId = null;
         chatInput.value = '';
-        return 'edit';
+        return { edited: true };
       }
 
-      appendMessage(chatContent, text, true, null, true, currentQuoteData);
+      const msgId = appendMessage(chatContent, text, true, null, true, currentQuoteData);
       clearQuotePreview();
       chatInput.value = '';
-      return true;
+      lastSentMsgId = msgId;
+      return { msgId };
     }
 
     chatInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         const res = handleSendText();
-        if (res) {
-          updateSendBtnState();
-          if (res === true) {
-            scheduleReply();
-          }
-        }
+        if (!res) return;
+        updateSendBtnState();
+        // 连发模式：回车只发不回，等他回要按发送键
+        if (res.msgId && !isContinuousMode) replyForMsg(res.msgId);
       }
     });
 
@@ -328,10 +373,13 @@
       const res = handleSendText();
       if (res) {
         updateSendBtnState();
-        if (res === true) {
-          scheduleReply();
-        }
+        if (res.edited) return;
+        // 普通模式：回刚发的这条；连发模式：回这一批
+        if (res.msgId) replyForMsg(res.msgId);
+        return;
       }
+      // 连发模式下输入框是空的，点发送键 = 让他回刚才那一批
+      if (isContinuousMode && lastSentMsgId) replyForMsg(lastSentMsgId);
     });
 
 
@@ -378,7 +426,8 @@
           closeAllPanels();
 
           appendPatMessage(chatContent, text, null, true, null, true);
-          scheduleReply();
+          // 拍一拍不按连发规则：直接按「回拍概率」决定他拍不拍回来
+          rollPatBack();
         });
         patBody.appendChild(el);
       });
@@ -397,9 +446,14 @@
         }));
         Promise.all(readPromises).then(imgSrcs => {
           closeAllPanels();
-          imgSrcs.filter(Boolean).forEach(src => appendImageMessage(chatContent, src, true, null, true, currentQuoteData));
+          let lastId = null;
+          imgSrcs.filter(Boolean).forEach(src => {
+            lastId = appendImageMessage(chatContent, src, true, null, true, currentQuoteData);
+          });
           clearQuotePreview();
-          scheduleReply();
+          if (lastId) lastSentMsgId = lastId;
+          // 连发模式：只发不回，等点发送键
+          if (!isContinuousMode) replyForMsg(lastId);
         });
         albumFileInput.value = '';
       });

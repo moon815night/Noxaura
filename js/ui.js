@@ -386,6 +386,24 @@ function appendStickerMessage(chatContent, imgSrc, isMe = true, timestamp = null
   return msgId;
 }
 
+/**
+ * 在消息时间左边加「已读不回」标记
+ * 标记内容/颜色来自 设置 → 回复策略
+ */
+function applyNoReplyMark(msgId) {
+  if (!msgId) return;
+  const row = document.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
+  if (!row) return;
+  const timeEl = row.querySelector('.msg-time');
+  if (!timeEl || timeEl.querySelector('.noreply-mark')) return;
+  const st = (window.SystemState && window.SystemState.getSettings().replyStrategy) || {};
+  const span = document.createElement('span');
+  span.className = 'noreply-mark';
+  span.textContent = st.noReplyMark || '●';
+  span.style.color = st.noReplyColor || '#e05252';
+  timeEl.prepend(span);
+}
+
 function loadChatHistoryUI() {
   const chatContent = document.getElementById('chat-content');
   if (!chatContent || !window.ChatState) return;
@@ -404,6 +422,7 @@ function loadChatHistoryUI() {
     } else {
       appendMessage(chatContent, msg.text, msg.isMe, msg.timestamp, false, msg.quote, msg.annotation, msg.id);
     }
+    if (msg.noReply) applyNoReplyMark(msg.id);
   });
 
   applySystemStyles();
