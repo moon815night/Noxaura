@@ -268,23 +268,25 @@
           }
         }
 
+        // 拍一拍是「附加」的，不再顶掉第一条文字，只比文字早半秒
+        const startAt = hisPatText ? 500 : 0;
+        if (hisPatText) {
+          setTimeout(() => {
+            appendPatMessage(chatContent, hisPatText, null, true, null, false);
+          }, 0);
+        }
+
         replies.forEach((item, index) => {
           setTimeout(() => {
-            // 第一条回复到了，收掉「正在回复」
-            if (index === 0 && typeof hideTypingIndicator === 'function') hideTypingIndicator();
-
-            // 第一条换成「他的」拍一拍
-            if (index === 0 && hisPatText) {
-              appendPatMessage(chatContent, hisPatText, null, true, null, false);
-              return;
-            }
             const qData = (index === 0) ? replyQuote : null;
+            // 先把消息放进页面，再收掉「正在输入」——保证提示一消失就已经有消息
             if (item.type === 'sticker') {
               appendStickerMessage(chatContent, item.val, false, null, true, qData);
             } else {
               appendMessage(chatContent, item.val, false, null, true, qData);
             }
-          }, index * 900);
+            if (index === 0 && typeof hideTypingIndicator === 'function') hideTypingIndicator();
+          }, startAt + index * 900);
         });
       }, delayMs);
     }
