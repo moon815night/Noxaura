@@ -124,11 +124,12 @@
   z-index: 1;
   flex: 1;
   display: flex;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
+  overscroll-behavior: contain;
   scrollbar-width: none;
+  /* 横向由脚本判断，竖向交给浏览器，手指竖着滑不会误翻页 */
+  touch-action: pan-y;
 }
 
 .home-pages::-webkit-scrollbar { display: none; }

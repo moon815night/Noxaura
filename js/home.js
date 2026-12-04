@@ -274,37 +274,86 @@
 
     /* ---------- 分页 ---------- */
     const pageEls = Array.from(pagesBox.querySelectorAll('.home-page'));
+    const PAGE_COUNT = pageEls.length;
+    const SWIPE_MIN = 60;        // 手指要滑够这么多像素才算一次翻页
+    let pageIndex = 0;
 
     pageEls.forEach((page, i) => {
       const dot = document.createElement('button');
       dot.className = `home-dot ${i === 0 ? 'active' : ''}`;
       dot.type = 'button';
       dot.setAttribute('aria-label', `第 ${i + 1} 页`);
-      dot.addEventListener('click', () => {
-        pagesBox.scrollTo({ left: i * pagesBox.clientWidth, behavior: 'smooth' });
-      });
+      dot.addEventListener('click', () => goToPage(i));
       dotsBox.appendChild(dot);
     });
 
+    function goToPage(i) {
+      pageIndex = Math.max(0, Math.min(PAGE_COUNT - 1, i));
+      pagesBox.scrollTo({ left: pageIndex * pagesBox.clientWidth, behavior: 'smooth' });
+      updateDots();
+    }
+
     function updateDots() {
-      const idx = Math.round(pagesBox.scrollLeft / Math.max(1, pagesBox.clientWidth));
       Array.from(dotsBox.children).forEach((dot, i) => {
-        dot.classList.toggle('active', i === idx);
+        dot.classList.toggle('active', i === pageIndex);
       });
     }
 
-    let scrollTick = null;
-    pagesBox.addEventListener('scroll', () => {
-      if (scrollTick) return;
-      scrollTick = requestAnimationFrame(() => {
-        scrollTick = null;
-        updateDots();
-      });
+    // 滑动翻页：按位移判断，一次手势只翻一页，不跟手
+    let startX = 0, startY = 0, tracking = false, swiped = false;
+
+    function tryFlip(dx, dy) {
+      // 太轻、或者竖着滑的，都不算翻页
+      if (Math.abs(dx) < SWIPE_MIN) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      swiped = true;
+      goToPage(pageIndex + (dx < 0 ? 1 : -1));
+    }
+
+    // 手指：用 touch 事件（pointer 事件会被浏览器当成手势取消掉）
+    pagesBox.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+      swiped = false;
+    }, { passive: true });
+
+    pagesBox.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      tryFlip(t.clientX - startX, t.clientY - startY);
+    }, { passive: true });
+
+    pagesBox.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+
+    // 电脑上用鼠标拖也能翻，方便预览
+    pagesBox.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      tracking = true;
+      swiped = false;
     });
 
+    pagesBox.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'mouse' || !tracking) return;
+      tracking = false;
+      tryFlip(e.clientX - startX, e.clientY - startY);
+    });
+
+    // 刚滑完那一下别把底下的图标点了
+    pagesBox.addEventListener('click', (e) => {
+      if (!swiped) return;
+      swiped = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
+
     window.addEventListener('resize', () => {
-      const idx = Math.round(pagesBox.scrollLeft / Math.max(1, pagesBox.clientWidth));
-      pagesBox.scrollLeft = idx * pagesBox.clientWidth;
+      pagesBox.scrollTo({ left: pageIndex * pagesBox.clientWidth, behavior: 'auto' });
     });
 
     /* ---------- 第二、三页占位 ---------- */
