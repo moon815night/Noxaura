@@ -52,40 +52,25 @@ function buildDogPath(W, H) {
   const x = (f) => +(W * f).toFixed(1);
   const y = (f) => +(H * f).toFixed(1);
 
-  // 两只三角耳的中心与宽度（占宽度的比例）
-  const earW = 0.20;
-  const L = { o: 0.22 - earW / 2, i: 0.22 + earW / 2, tip: 0.22 - earW * 0.05 };
-  const R = { o: 0.78 - earW / 2, i: 0.78 + earW / 2, tip: 0.78 + earW * 0.05 };
-  const tipY = 0.02;
-  const notchY = 0.44;
-
   return [
-    // 左脸颊，顺时针
-    `M ${x(0.045)} ${y(0.64)}`,
-    `Q ${x(0.018)} ${y(0.50)} ${x(0.06)} ${y(0.43)}`,
-    `Q ${x(0.10)} ${y(0.385)} ${x(L.o)} ${y(0.395)}`,
-    // 左耳外侧斜上去
-    `C ${x(L.o - 0.005)} ${y(0.30)} ${x(L.tip - 0.02)} ${y(tipY + 0.10)} ${x(L.tip)} ${y(tipY)}`,
-    // 耳尖
-    `C ${x(L.tip + 0.015)} ${y(tipY - 0.02)} ${x(L.tip + 0.04)} ${y(tipY + 0.02)} ${x(L.i)} ${y(0.30)}`,
-    `C ${x(L.i + 0.005)} ${y(0.36)} ${x(L.i)} ${y(0.39)} ${x(L.i)} ${y(0.42)}`,
-    // 耳根凹口
-    `Q ${x(L.i + 0.005)} ${y(notchY)} ${x(L.i + 0.055)} ${y(notchY + 0.005)}`,
-    // 额头
-    `Q ${x(0.46)} ${y(notchY + 0.01)} ${x(0.50)} ${y(notchY - 0.01)}`,
-    `Q ${x(0.55)} ${y(notchY - 0.03)} ${x(R.o - 0.02)} ${y(0.42)}`,
-    // 右耳
-    `C ${x(R.o - 0.01)} ${y(0.36)} ${x(R.o + 0.005)} ${y(0.30)} ${x(R.tip - 0.03)} ${y(tipY + 0.05)}`,
-    `C ${x(R.tip - 0.01)} ${y(tipY + 0.01)} ${x(R.tip + 0.01)} ${y(tipY - 0.02)} ${x(R.tip + 0.02)} ${y(tipY + 0.01)}`,
-    `C ${x(R.tip + 0.03)} ${y(tipY + 0.10)} ${x(R.i - 0.005)} ${y(0.32)} ${x(R.i)} ${y(0.40)}`,
-    // 右脸颊
-    `Q ${x(0.90)} ${y(0.41)} ${x(0.945)} ${y(0.46)}`,
-    `Q ${x(0.99)} ${y(0.55)} ${x(0.95)} ${y(0.65)}`,
-    `Q ${x(0.90)} ${y(0.81)} ${x(0.78)} ${y(0.875)}`,
-    // 下巴
-    `Q ${x(0.62)} ${y(0.965)} ${x(0.48)} ${y(0.955)}`,
-    `Q ${x(0.27)} ${y(0.945)} ${x(0.14)} ${y(0.88)}`,
-    `Q ${x(0.028)} ${y(0.82)} ${x(0.045)} ${y(0.64)}`,
+    // 从左脸颊起笔，顺时针：左边 → 底边 → 右边 → 右耳 → 头顶 → 左耳
+    `M ${x(0.05)} ${y(0.47)}`,
+    `C ${x(0.028)} ${y(0.62)} ${x(0.05)} ${y(0.80)} ${x(0.17)} ${y(0.895)}`,
+    `C ${x(0.31)} ${y(0.975)} ${x(0.69)} ${y(0.975)} ${x(0.83)} ${y(0.895)}`,
+    `C ${x(0.95)} ${y(0.80)} ${x(0.972)} ${y(0.62)} ${x(0.95)} ${y(0.47)}`,
+    // 右耳外侧收上去
+    `C ${x(0.935)} ${y(0.36)} ${x(0.915)} ${y(0.285)} ${x(0.862)} ${y(0.25)}`,
+    // 右耳（圆润的三角，尖上带一点圆）
+    `C ${x(0.845)} ${y(0.155)} ${x(0.828)} ${y(0.075)} ${x(0.795)} ${y(0.068)}`,
+    `C ${x(0.762)} ${y(0.062)} ${x(0.742)} ${y(0.14)} ${x(0.712)} ${y(0.24)}`,
+    // 两耳之间的头顶，很浅的一道弧
+    `C ${x(0.635)} ${y(0.262)} ${x(0.575)} ${y(0.258)} ${x(0.50)} ${y(0.252)}`,
+    `C ${x(0.425)} ${y(0.246)} ${x(0.365)} ${y(0.242)} ${x(0.285)} ${y(0.24)}`,
+    // 左耳
+    `C ${x(0.258)} ${y(0.14)} ${x(0.238)} ${y(0.062)} ${x(0.205)} ${y(0.068)}`,
+    `C ${x(0.172)} ${y(0.075)} ${x(0.155)} ${y(0.155)} ${x(0.138)} ${y(0.25)}`,
+    // 左耳外侧回到起笔
+    `C ${x(0.09)} ${y(0.285)} ${x(0.07)} ${y(0.36)} ${x(0.05)} ${y(0.47)}`,
     'Z'
   ].join(' ');
 }
@@ -105,6 +90,33 @@ function drawTypingDog() {
   if (!W || !H) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.querySelector('path').setAttribute('d', buildDogPath(W, H));
+
+  // 脸：两只小眼睛 + 鼻子 + 小嘴，放在文字下方
+  const face = svg.querySelector('.dog-face');
+  if (face) {
+    const s = H / 56;
+    const cx = W / 2;
+    const ey = H * 0.635;
+    const eyeR = Math.max(1, 1.15 * s);
+    const eyeDx = 5.2 * s;
+    const noseY = ey + 5.0 * s;
+    const noseW = 3.6 * s;
+    const noseH = 2.6 * s;
+    const mouthY = noseY + noseH + 2.4 * s;
+    const mouthW = 7.6 * s;
+    const half = mouthW / 2;
+    face.innerHTML = `
+      <circle cx="${(cx - eyeDx).toFixed(1)}" cy="${ey.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="currentColor" stroke="none"/>
+      <circle cx="${(cx + eyeDx).toFixed(1)}" cy="${ey.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="currentColor" stroke="none"/>
+      <path d="M ${(cx - noseW / 2).toFixed(1)} ${noseY.toFixed(1)}
+               L ${(cx + noseW / 2).toFixed(1)} ${noseY.toFixed(1)}
+               L ${cx.toFixed(1)} ${(noseY + noseH).toFixed(1)} Z"
+            fill="currentColor" stroke="currentColor" stroke-width="${(1 * s).toFixed(1)}" stroke-linejoin="round"/>
+      <path d="M ${(cx - half).toFixed(1)} ${mouthY.toFixed(1)}
+               q ${(half / 2).toFixed(1)} ${(1.9 * s).toFixed(1)} ${half.toFixed(1)} 0
+               q ${(half / 2).toFixed(1)} ${(1.9 * s).toFixed(1)} ${half.toFixed(1)} 0"
+            fill="none" stroke="currentColor" stroke-width="${(1 * s).toFixed(1)}" stroke-linecap="round"/>`;
+  }
 }
 
 // 贴在聊天区左下角：算出聊天区底边到整个 app 底边的距离
@@ -159,6 +171,9 @@ function showTypingIndicator() {
   svg.setAttribute('class', 'typing-dog');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.appendChild(document.createElementNS(svgNS, 'path'));
+  const faceGroup = document.createElementNS(svgNS, 'g');
+  faceGroup.setAttribute('class', 'dog-face');
+  svg.appendChild(faceGroup);
 
   const text = document.createElement('span');
   text.className = 'typing-text';

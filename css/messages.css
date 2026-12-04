@@ -90,7 +90,7 @@
 .msg-column {
   display: flex;
   flex-direction: column;
-  max-width: 72%;
+  max-width: 76%;
 }
 
 .msg-row.me .msg-column {
@@ -140,10 +140,10 @@
 
 .bubble {
   position: relative;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: 12px;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--color-text-main);
   word-break: break-word;
   z-index: 1;
@@ -328,7 +328,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 37px 18px 14px 19px;
+  padding: 13px 12px 21px 12px;
   color: var(--color-stroke-bubble);
   pointer-events: none;
   user-select: none;
@@ -362,18 +362,17 @@
   fill: #fdfaf2;
   fill-opacity: 0.97;
   stroke: var(--color-stroke-bubble);
-  stroke-width: 3.2;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 17 4.5 3 5 10 4.5 6 5.5;
 }
 
 .typing-text {
   position: relative;
   z-index: 1;
-  font-size: 12.5px;
+  font-size: 11.5px;
   line-height: 1;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   color: var(--color-stroke-bubble);
   white-space: nowrap;
 }
@@ -384,15 +383,15 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 12px;
+  gap: 3px;
+  height: 10px;
   margin-left: 1px;
 }
 
 .typing-dots i {
   display: block;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background-color: currentColor;
   animation: typingWave 1.2s ease-in-out infinite;
@@ -403,13 +402,13 @@
 .typing-dots i:nth-child(3) { animation-delay: 0s; }
 
 @keyframes typingWave {
-  0%, 100% { transform: translateY(2.2px); opacity: 0.55; }
-  50%      { transform: translateY(-3.4px); opacity: 1; }
+  0%, 100% { transform: translateY(1.8px); opacity: 0.55; }
+  50%      { transform: translateY(-2.8px); opacity: 1; }
 }
 
 /* 浮层出现时，聊天区底部留出一点位置，最后一条消息不会被它压住 */
 .chat-content.typing-space {
-  padding-bottom: 84px;
+  padding-bottom: 68px;
 }
 
 @media (prefers-reduced-motion: reduce) {
