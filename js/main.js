@@ -234,7 +234,10 @@
 
       // 你发了消息、确定他要回 → 他的那一侧冒出「小狗正在敲键盘」
       // （他主动来找你时不显示，不然有点怪）
-      if (sourceMsgId && typeof showTypingIndicator === 'function') showTypingIndicator();
+      if (sourceMsgId && typeof showTypingIndicator === 'function') {
+        // 提示要撑到回复出现为止，时长按「回复间隔」算
+        showTypingIndicator(delayMs + (count - 1) * 900 + 3000);
+      }
 
       // 「他的」拍一拍：回复里有概率以拍一拍形式出现
       // 内容取自 设置 → 拍一拍 → 「他的」（不想让他拍你，就把他那一侧清空）

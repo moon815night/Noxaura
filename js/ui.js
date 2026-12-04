@@ -138,18 +138,20 @@ function removeTypingFloat() {
   setTimeout(() => el.remove(), 200);
 }
 
-function showTypingIndicator() {
+function showTypingIndicator(holdMs) {
   const app = document.querySelector('.chat-app');
   if (!app) return;
 
   typingPending++;
 
-  // 兜底：万一回复没来，20 秒后自己收掉
+  // 兜底：万一回复没来（出错、被中断），才自己收掉。
+  // 时长跟着「回复间隔」走，不能写死——用户可能把间隔设成几十秒
+  const hold = Math.max(15000, (Number(holdMs) || 0) + 8000);
   clearTimeout(typingSafetyTimer);
   typingSafetyTimer = setTimeout(() => {
     typingPending = 0;
     removeTypingFloat();
-  }, 20000);
+  }, hold);
 
   if (typingEl && typingEl.isConnected) {
     placeTypingFloat();
