@@ -44,34 +44,99 @@ function scrollToBottom(chatContent) {
 
 const TYPING_TEXT = '小狗正在敲键盘';
 
-// 简笔萨摩耶：白毛、粉耳朵、黑鼻子、小舌头，扒在框沿右上角
-const TYPING_PUP_SVG = `
-  <svg class="typing-pup" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-    <!-- 两只耳朵从框沿探出去，里面一点粉 -->
-    <path d="M4.6 13 C3.4 8.4 3.8 4.2 6 2.6 C7.6 1.5 9 2 10 3 C12 5 13.8 9 15 12.4 Z"
-          fill="#fffefb" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M29.4 13 C30.6 8.4 30.2 4.2 28 2.6 C26.4 1.5 25 2 24 3 C22 5 20.2 9 19 12.4 Z"
-          fill="#fffefb" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M6.6 11.2 C5.8 7.8 6.1 5.2 7.4 4.4 C8.3 3.9 9.2 4.4 9.8 5.1 C11.2 6.8 12.4 9.4 13.2 11.6 Z" fill="#f7cfc9"/>
-    <path d="M27.4 11.2 C28.2 7.8 27.9 5.2 26.6 4.4 C25.7 3.9 24.8 4.4 24.2 5.1 C22.8 6.8 21.6 9.4 20.8 11.6 Z" fill="#f7cfc9"/>
-    <!-- 眼睛：圆圆大大，带一点高光 -->
-    <circle cx="12" cy="19" r="2.8" fill="#2f221c"/>
-    <circle cx="22" cy="19" r="2.8" fill="#2f221c"/>
-    <circle cx="13" cy="18" r="0.9" fill="#fff"/>
-    <circle cx="23" cy="18" r="0.9" fill="#fff"/>
-    <!-- 鼻子 + 开心的小嘴 + 舌头 -->
-    <path d="M17 22 l2.2 1.6 -2.2 1.5 -2.2-1.5 z" fill="#2f221c"/>
-    <path d="M14.4 25.4 q 2.6 3 5.2 0 z" fill="#2f221c"/>
-    <path d="M15.9 26.4 q 1.1 2.4 2.2 0 z" fill="#f08f8f"/>
-    <!-- 眼下腮红 -->
-    <ellipse cx="7" cy="23.6" rx="2.6" ry="1.6" fill="#f8cfc4"/>
-    <ellipse cx="27" cy="23.6" rx="2.6" ry="1.6" fill="#f8cfc4"/>
-  </svg>`;
+/**
+ * 气泡外轮廓：圆角矩形，右上角鼓出一个圆圆的狗头
+ * 头是从顶边上长出来的，所以描边是一整条连着的线
+ */
+function buildTagPath(W, H) {
+  const R = 12;
+  const rh = Math.min(H * 0.36, 14);        // 狗头半径
+  const cy = rh * 0.55;                     // 头心在顶边下方
+  const dx = Math.sqrt(Math.max(1, rh * rh - cy * cy));
+  const cx = W - dx;                        // 让头的右侧正好落在右边线上
+
+  const pt = (deg, k) => {
+    const a = (deg * Math.PI) / 180;
+    return [cx + rh * k * Math.cos(a), cy + rh * k * Math.sin(a)];
+  };
+  const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+
+  // 角度：0° 右、90° 下、270° 上；头与顶边相交在 205° 和 335°
+  const A = [cx - dx, 0];                   // 顶边左侧交点
+  const p1 = pt(209, 1);                    // 左耳外侧根
+  const p2 = pt(255, 1);                    // 左耳内侧根
+  const tipL = pt(232, 1.36);               // 左耳尖
+  const p3 = pt(285, 1);                    // 右耳内侧根
+  const p4 = pt(331, 1);                    // 右耳外侧根
+  const tipR = pt(308, 1.36);               // 右耳尖
+
+  return {
+    cx, cy, rh,
+    d: [
+      `M ${R} 0`,
+      `L ${f(A)}`,
+      // 顶边 → 左耳外侧根
+      `A ${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 1 ${f(p1)}`,
+      // 左耳
+      `L ${f(tipL)}`,
+      `L ${f(p2)}`,
+      // 两耳之间的凹口
+      `Q ${cx.toFixed(1)} ${(cy - rh * 0.52).toFixed(1)} ${f(p3)}`,
+      // 右耳
+      `L ${f(tipR)}`,
+      `L ${f(p4)}`,
+      // 收到右边线
+      `A ${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 1 ${W} 0`,
+      `L ${W} ${H - R}`,
+      `A ${R} ${R} 0 0 1 ${W - R} ${H}`,
+      `L ${R} ${H}`,
+      `A ${R} ${R} 0 0 1 0 ${H - R}`,
+      `L 0 ${R}`,
+      `A ${R} ${R} 0 0 1 ${R} 0`,
+      'Z'
+    ].join(' ')
+  };
+}
 
 let typingEl = null;
 let typingPending = 0;
 let typingSafetyTimer = null;
 let typingObserver = null;
+
+// 按当前尺寸把气泡和小狗脸画出来
+function drawTypingTag() {
+  if (!typingEl || !typingEl.isConnected) return;
+  const svg = typingEl.querySelector('.typing-dog');
+  if (!svg) return;
+  const W = typingEl.offsetWidth;
+  const H = typingEl.offsetHeight;
+  if (!W || !H) return;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const { cx, cy, rh, d } = buildTagPath(W, H);
+  svg.querySelector('.tag-path').setAttribute('d', d);
+
+  const eyeR = Math.max(1, rh * 0.15);
+  const eyeDx = rh * 0.40;
+  const eyeY = cy + rh * 0.34;
+  const noseY = eyeY + rh * 0.26;
+  const blushY = eyeY + rh * 0.30;
+
+  const face = svg.querySelector('.dog-face');
+  face.innerHTML = `
+    <circle cx="${(cx - eyeDx).toFixed(1)}" cy="${eyeY.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="#2f221c"/>
+    <circle cx="${(cx + eyeDx).toFixed(1)}" cy="${eyeY.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="#2f221c"/>
+    <path d="M ${(cx - rh * 0.10).toFixed(1)} ${noseY.toFixed(1)}
+             l ${(rh * 0.10).toFixed(1)} ${(rh * 0.075).toFixed(1)}
+             l ${(-rh * 0.10).toFixed(1)} ${(rh * 0.075).toFixed(1)}
+             l ${(-rh * 0.10).toFixed(1)} ${(-rh * 0.075).toFixed(1)} Z"
+          fill="#e8899a"/>
+    <path d="M ${(cx - rh * 0.16).toFixed(1)} ${(noseY + rh * 0.20).toFixed(1)}
+             q ${(rh * 0.16).toFixed(1)} ${(rh * 0.17).toFixed(1)} ${(rh * 0.32).toFixed(1)} 0"
+          fill="none" stroke="#2f221c" stroke-width="${Math.max(1, rh * 0.06).toFixed(1)}" stroke-linecap="round"/>
+    <ellipse cx="${(cx - rh * 0.62).toFixed(1)}" cy="${blushY.toFixed(1)}" rx="${(rh * 0.17).toFixed(1)}" ry="${(rh * 0.11).toFixed(1)}" fill="#f8cfc4"/>
+    <ellipse cx="${(cx + rh * 0.62).toFixed(1)}" cy="${blushY.toFixed(1)}" rx="${(rh * 0.17).toFixed(1)}" ry="${(rh * 0.11).toFixed(1)}" fill="#f8cfc4"/>`;
+}
 
 // 贴在聊天区左下角：算出聊天区底边到整个 app 底边的距离
 function placeTypingFloat() {
@@ -119,7 +184,15 @@ function showTypingIndicator() {
   el.className = 'typing-float';
   el.setAttribute('aria-live', 'polite');
   el.setAttribute('aria-label', TYPING_TEXT);
-  el.innerHTML = TYPING_PUP_SVG;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('class', 'typing-dog');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = `
+    <path class="tag-path" />
+    <g class="dog-face"></g>`;
+  el.appendChild(svg);
 
   const text = document.createElement('span');
   text.className = 'typing-text';
@@ -134,6 +207,7 @@ function showTypingIndicator() {
   app.appendChild(el);
 
   typingEl = el;
+  drawTypingTag();
   placeTypingFloat();
 
   // 底部留出位置，别把最后一条消息压住
@@ -146,7 +220,7 @@ function showTypingIndicator() {
   // 输入栏变高（引用条）、面板开关、转屏时，重新贴到底部
   const chat = document.getElementById('chat-content');
   if (window.ResizeObserver && chat && !typingObserver) {
-    typingObserver = new ResizeObserver(() => placeTypingFloat());
+    typingObserver = new ResizeObserver(() => { placeTypingFloat(); drawTypingTag(); });
     typingObserver.observe(chat);
   }
 }
@@ -166,6 +240,7 @@ function clearTypingSpace() {
 window.showTypingIndicator = showTypingIndicator;
 window.hideTypingIndicator = hideTypingIndicator;
 window.placeTypingFloat = placeTypingFloat;
+window.redrawTypingTag = drawTypingTag;
 
 let lastDisplayedDateKey = null;
 

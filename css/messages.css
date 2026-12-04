@@ -318,8 +318,8 @@
 
 
 /* ==================== 正在回复（小狗正在敲键盘） ==================== */
-/* 不挂进聊天记录、不是消息气泡：聊天区左下角一个方圆扁长的小牌子，
-   右上角趴着一只简笔萨摩耶 */
+/* 不挂进聊天记录、不是消息气泡：聊天区左下角一只白色小狗，
+   气泡本身就是它的身体，右上角鼓出脑袋、两只耳朵 */
 
 .typing-float {
   position: absolute;
@@ -329,10 +329,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 9px 50px 9px 13px;
-  background-color: #fffefb;
-  border: 1.6px solid var(--color-stroke-bubble);
-  border-radius: 13px;
+  padding: 11px 30px 11px 16px;
   color: var(--color-stroke-bubble);
   pointer-events: none;
   user-select: none;
@@ -351,21 +348,28 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* 右上角的小狗：从框沿探出来，下巴压在线上 */
-.typing-pup {
+/* 整个轮廓（气泡 + 狗头 + 耳朵）都在这一个 svg 里，所以线是连着的 */
+.typing-dog {
   position: absolute;
-  right: 6px;
-  top: -9px;
-  width: 34px;
-  height: 32px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  pointer-events: none;
+  z-index: 0;
+}
+
+.typing-dog .tag-path {
+  fill: #fffefb;
+  stroke: var(--color-stroke-bubble);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
 }
 
 .typing-text {
   position: relative;
   z-index: 1;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1;
   letter-spacing: 0.3px;
   color: var(--color-stroke-bubble);
@@ -403,7 +407,7 @@
 
 /* 浮层出现时，聊天区底部留出一点位置，最后一条消息不会被它压住 */
 .chat-content.typing-space {
-  padding-bottom: 82px;
+  padding-bottom: 84px;
 }
 
 @media (prefers-reduced-motion: reduce) {
