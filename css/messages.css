@@ -329,7 +329,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 11px 30px 11px 16px;
+  padding: 15px 38px 15px 18px;
+  min-width: 182px;
   color: var(--color-stroke-bubble);
   pointer-events: none;
   user-select: none;
@@ -360,16 +361,26 @@
 }
 
 .typing-dog .tag-path {
-  fill: #fffefb;
+  fill: #fffdfa;
   stroke: var(--color-stroke-bubble);
-  stroke-width: 1.7;
+  stroke-width: 1.45;
   stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.typing-dog .ear-left,
+.typing-dog .ear-right {
+  fill: #fffdfa;
+  stroke: var(--color-stroke-bubble);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .typing-text {
   position: relative;
   z-index: 1;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1;
   letter-spacing: 0.3px;
   color: var(--color-stroke-bubble);

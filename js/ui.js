@@ -49,53 +49,31 @@ const TYPING_TEXT = '小狗正在敲键盘';
  * 头是从顶边上长出来的，所以描边是一整条连着的线
  */
 function buildTagPath(W, H) {
-  const R = 12;
-  const rh = Math.min(H * 0.36, 14);        // 狗头半径
-  const cy = rh * 0.55;                     // 头心在顶边下方
-  const dx = Math.sqrt(Math.max(1, rh * rh - cy * cy));
-  const cx = W - dx;                        // 让头的右侧正好落在右边线上
+  // 比例来自例图实测（气泡 691x152，耳尖高出 28，耳根 573-611 / 641-679）
+  const k = H / 152;
+  const f = (n) => +n.toFixed(2);
+  const R = 55 * k;          // 左边 / 左下 / 右下
+  const RT = 13 * k;         // 右上（耳朵压在这儿，所以很紧）
+  const X = (n) => f(W - n * k);
+  const Y = (n) => f(n * k);
 
-  const pt = (deg, k) => {
-    const a = (deg * Math.PI) / 180;
-    return [cx + rh * k * Math.cos(a), cy + rh * k * Math.sin(a)];
-  };
-  const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-
-  // 角度：0° 右、90° 下、270° 上；头与顶边相交在 205° 和 335°
-  const A = [cx - dx, 0];                   // 顶边左侧交点
-  const p1 = pt(209, 1);                    // 左耳外侧根
-  const p2 = pt(255, 1);                    // 左耳内侧根
-  const tipL = pt(232, 1.36);               // 左耳尖
-  const p3 = pt(285, 1);                    // 右耳内侧根
-  const p4 = pt(331, 1);                    // 右耳外侧根
-  const tipR = pt(308, 1.36);               // 右耳尖
-
-  return {
-    cx, cy, rh,
-    d: [
-      `M ${R} 0`,
-      `L ${f(A)}`,
-      // 顶边 → 左耳外侧根
-      `A ${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 1 ${f(p1)}`,
-      // 左耳
-      `L ${f(tipL)}`,
-      `L ${f(p2)}`,
-      // 两耳之间的凹口
-      `Q ${cx.toFixed(1)} ${(cy - rh * 0.52).toFixed(1)} ${f(p3)}`,
-      // 右耳
-      `L ${f(tipR)}`,
-      `L ${f(p4)}`,
-      // 收到右边线
-      `A ${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 1 ${W} 0`,
-      `L ${W} ${H - R}`,
-      `A ${R} ${R} 0 0 1 ${W - R} ${H}`,
-      `L ${R} ${H}`,
-      `A ${R} ${R} 0 0 1 0 ${H - R}`,
-      `L 0 ${R}`,
-      `A ${R} ${R} 0 0 1 ${R} 0`,
-      'Z'
-    ].join(' ')
-  };
+  return [
+    `M ${f(R)} 0`,
+    `L ${X(118)} 0`,          // 顶边 → 左耳外根
+    `L ${X(96)} ${Y(-28)}`,   // 左耳尖
+    `L ${X(80)} 0`,           // 左耳内根
+    `Q ${X(65)} ${Y(6)} ${X(50)} 0`,  // 两耳之间的小凹口
+    `L ${X(32)} ${Y(-28)}`,   // 右耳尖
+    `L ${X(13)} 0`,           // 右耳外根
+    `A ${f(RT)} ${f(RT)} 0 0 1 ${f(W)} ${f(RT)}`,
+    `L ${f(W)} ${f(H - R)}`,
+    `A ${f(R)} ${f(R)} 0 0 1 ${f(W - R)} ${f(H)}`,
+    `L ${f(R)} ${f(H)}`,
+    `A ${f(R)} ${f(R)} 0 0 1 0 ${f(H - R)}`,
+    `L 0 ${f(R)}`,
+    `A ${f(R)} ${f(R)} 0 0 1 ${f(R)} 0`,
+    'Z'
+  ].join(' ');
 }
 
 let typingEl = null;
@@ -103,7 +81,7 @@ let typingPending = 0;
 let typingSafetyTimer = null;
 let typingObserver = null;
 
-// 按当前尺寸把气泡和小狗脸画出来
+// 按当前尺寸画轮廓、耳朵和脸（比例都照例图量的）
 function drawTypingTag() {
   if (!typingEl || !typingEl.isConnected) return;
   const svg = typingEl.querySelector('.typing-dog');
@@ -113,29 +91,30 @@ function drawTypingTag() {
   if (!W || !H) return;
 
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const { cx, cy, rh, d } = buildTagPath(W, H);
-  svg.querySelector('.tag-path').setAttribute('d', d);
+  svg.querySelector('.tag-path').setAttribute('d', buildTagPath(W, H));
 
-  const eyeR = Math.max(1, rh * 0.15);
-  const eyeDx = rh * 0.40;
-  const eyeY = cy + rh * 0.34;
-  const noseY = eyeY + rh * 0.26;
-  const blushY = eyeY + rh * 0.30;
+  const u = H;
+  const f = (n) => +n.toFixed(1);
+  const X = (k) => f(W - u * k);      // 从右边线往左
+  const Y = (k) => f(u * k);          // 从顶边往下（负＝上方）
 
-  const face = svg.querySelector('.dog-face');
-  face.innerHTML = `
-    <circle cx="${(cx - eyeDx).toFixed(1)}" cy="${eyeY.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="#2f221c"/>
-    <circle cx="${(cx + eyeDx).toFixed(1)}" cy="${eyeY.toFixed(1)}" r="${eyeR.toFixed(1)}" fill="#2f221c"/>
-    <path d="M ${(cx - rh * 0.10).toFixed(1)} ${noseY.toFixed(1)}
-             l ${(rh * 0.10).toFixed(1)} ${(rh * 0.075).toFixed(1)}
-             l ${(-rh * 0.10).toFixed(1)} ${(rh * 0.075).toFixed(1)}
-             l ${(-rh * 0.10).toFixed(1)} ${(-rh * 0.075).toFixed(1)} Z"
-          fill="#e8899a"/>
-    <path d="M ${(cx - rh * 0.16).toFixed(1)} ${(noseY + rh * 0.20).toFixed(1)}
-             q ${(rh * 0.16).toFixed(1)} ${(rh * 0.17).toFixed(1)} ${(rh * 0.32).toFixed(1)} 0"
-          fill="none" stroke="#2f221c" stroke-width="${Math.max(1, rh * 0.06).toFixed(1)}" stroke-linecap="round"/>
-    <ellipse cx="${(cx - rh * 0.62).toFixed(1)}" cy="${blushY.toFixed(1)}" rx="${(rh * 0.17).toFixed(1)}" ry="${(rh * 0.11).toFixed(1)}" fill="#f8cfc4"/>
-    <ellipse cx="${(cx + rh * 0.62).toFixed(1)}" cy="${blushY.toFixed(1)}" rx="${(rh * 0.17).toFixed(1)}" ry="${(rh * 0.11).toFixed(1)}" fill="#f8cfc4"/>`;
+  // 两只耳朵：只描边不填色，里面露出背景（跟例图一样）
+
+  const eyeR = Math.max(1, u * 0.045);
+  const eyeY = Y(0.20);
+  const nY = u * 0.255;
+  const mY = u * 0.295;
+  const blushY = u * 0.27;
+
+  svg.querySelector('.dog-face').innerHTML = `
+    <circle cx="${X(0.525)}" cy="${eyeY}" r="${f(eyeR)}" fill="#2f221c"/>
+    <circle cx="${X(0.335)}" cy="${eyeY}" r="${f(eyeR)}" fill="#2f221c"/>
+    <path d="M ${X(0.475)} ${f(nY)} L ${X(0.385)} ${f(nY)} L ${X(0.43)} ${f(nY + u * 0.032)} Z"
+          fill="#2f221c" stroke="#2f221c" stroke-width="${f(u * 0.018)}" stroke-linejoin="round"/>
+    <path d="M ${X(0.52)} ${f(mY)} Q ${X(0.43)} ${f(mY + u * 0.10)} ${X(0.34)} ${f(mY)} Z" fill="#2f221c"/>
+    <path d="M ${X(0.485)} ${f(mY + u * 0.008)} Q ${X(0.43)} ${f(mY + u * 0.072)} ${X(0.375)} ${f(mY + u * 0.008)} Z" fill="#f2a0a0"/>
+    <ellipse cx="${X(0.635)}" cy="${f(blushY)}" rx="${f(u * 0.040)}" ry="${f(u * 0.023)}" fill="#f8cfc4"/>
+    <ellipse cx="${X(0.225)}" cy="${f(blushY)}" rx="${f(u * 0.040)}" ry="${f(u * 0.023)}" fill="#f8cfc4"/>`;
 }
 
 // 贴在聊天区左下角：算出聊天区底边到整个 app 底边的距离
