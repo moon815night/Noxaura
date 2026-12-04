@@ -5,22 +5,22 @@
    主题：全屏面板（z-index 210），背景跟「系统」面板同一套纸底星星
    ============================================================ */
 
-/* 手账字体（站酷快乐体，OFL 协议，字体文件放在 assets/fonts） */
+/* 手账字体：悠哉字体（Yozai，OFL 协议，自托管 woff2，圆润手写楷体） */
 @font-face {
   font-family: "HomeHand";
-  src: url("../assets/fonts/ZCOOLKuaiLe-Regular.ttf") format("truetype");
+  src: url("../assets/fonts/Yozai-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-/* 主页里所有文字都用可爱手账体（包括原来写死楷体的几处） */
+/* 主页里所有文字都用这款圆润的手写体（包括原来写死楷体的几处） */
 .home-screen,
 .home-screen .home-date-tip,
 .home-screen .home-photo-cap,
 .home-screen .home-quote p,
 .home-screen .home-page-note span {
-  font-family: "HomeHand", "Hannotate SC", "HanziPen SC", "Yuanti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "HomeHand", "Hannotate SC", "HanziPen SC", "Kaiti SC", "STKaiti", "KaiTi", serif;
 }
 
 .home-screen {
@@ -342,32 +342,58 @@
   justify-content: center;
 }
 
-.home-photo-ph .ph-cross {
+/* 通用十字虚线占位（照片框 / 头像 / 小照片都用它） */
+.ph-cross {
   position: relative;
   width: 42%;
   height: 42%;
 }
 
-.home-photo-ph .ph-cross::before,
-.home-photo-ph .ph-cross::after {
+.ph-cross::before,
+.ph-cross::after {
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
 }
 
-.home-photo-ph .ph-cross::before {
+.ph-cross::before {
   width: 0;
   height: 100%;
   border-left: 1.4px dashed rgba(150, 182, 163, 0.85);
   transform: translate(-50%, -50%);
 }
 
-.home-photo-ph .ph-cross::after {
+.ph-cross::after {
   height: 0;
   width: 100%;
   border-top: 1.4px dashed rgba(150, 182, 163, 0.85);
   transform: translate(-50%, -50%);
+}
+
+/* 头像空态：纯色圆 + 十字虚线 */
+.avatar-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f6ee;
+}
+
+.avatar-ph .ph-cross {
+  width: 38%;
+  height: 38%;
+}
+
+.avatar-ph .ph-cross::before {
+  border-left-width: 1.2px;
+  border-left-color: rgba(150, 182, 163, 0.75);
+}
+
+.avatar-ph .ph-cross::after {
+  border-top-width: 1.2px;
+  border-top-color: rgba(150, 182, 163, 0.75);
 }
 
 .home-photo-cap {
