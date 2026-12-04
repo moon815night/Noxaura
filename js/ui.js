@@ -46,33 +46,26 @@ const TYPING_TEXT = '小狗正在敲键盘';
 
 // 简笔萨摩耶：白毛、粉耳朵、黑鼻子、小舌头，扒在框沿右上角
 const TYPING_PUP_SVG = `
-  <svg class="typing-pup" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-    <!-- 耳朵 -->
-    <path d="M10.4 20 C8.2 12.4 8.8 7.6 11.4 6.2 C12.6 5.5 13.6 5.6 14.4 6.2 C17.2 8.2 19.6 12.4 21.2 15.4 Z"
-          fill="#fffefb" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M37.6 20 C39.8 12.4 39.2 7.6 36.6 6.2 C35.4 5.5 34.4 5.6 33.6 6.2 C30.8 8.2 28.4 12.4 26.8 15.4 Z"
-          fill="#fffefb" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M12.6 17.6 C11.2 12.6 11.6 9.4 13.2 8.6 C14.4 8.1 15.2 8.4 15.8 8.9 C17.8 10.5 19.4 13.6 20.4 15.8 Z" fill="#f7d3cc"/>
-    <path d="M35.4 17.6 C36.8 12.6 36.4 9.4 34.8 8.6 C33.6 8.1 32.8 8.4 32.2 8.9 C30.2 10.5 28.6 13.6 27.6 15.8 Z" fill="#f7d3cc"/>
-    <!-- 头（下缘是毛） -->
-    <path d="M24 11 C32.6 11 39.4 15.2 39.4 21.8 C39.4 25 38.2 27.6 36 29.6
-             C34.6 31 33.8 32.2 32 32.2 C30.2 32.2 29.6 31 28 31
-             C26.4 31 25.6 32.2 24 32.2 C22.4 32.2 21.6 31 20 31
-             C18.4 31 17.8 32.2 16 32.2 C14.2 32.2 13.4 31 12 29.6
-             C9.8 27.6 8.6 25 8.6 21.8 C8.6 15.2 15.4 11 24 11 Z"
-          fill="#fffefb" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-    <!-- 眼睛 -->
-    <circle cx="19" cy="21.2" r="1.5" fill="#3b2a22"/>
-    <circle cx="29" cy="21.2" r="1.5" fill="#3b2a22"/>
-    <!-- 鼻子 + 嘴 -->
-    <path d="M24 23.6 l2 1.6 -2 1.5 -2-1.5 z" fill="#3b2a22"/>
-    <path d="M24 26.8 q -1.7 1.8 -3.4 .6 M24 26.8 q 1.7 1.8 3.4 .6"
-          stroke="#3b2a22" stroke-width="1.1" stroke-linecap="round"/>
-    <!-- 腮红 -->
-    <ellipse cx="13.6" cy="25.4" rx="2.3" ry="1.4" fill="#f8cfc4"/>
-    <ellipse cx="34.4" cy="25.4" rx="2.3" ry="1.4" fill="#f8cfc4"/>
-    <!-- 小舌头 -->
-    <path d="M24 28.4 q 1.6 2.4 0 3.2 q -1.6 -.8 0 -3.2" fill="#f19a9a"/>
+  <svg class="typing-pup" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+    <!-- 两只耳朵从框沿探出去，里面一点粉 -->
+    <path d="M4.6 13 C3.4 8.4 3.8 4.2 6 2.6 C7.6 1.5 9 2 10 3 C12 5 13.8 9 15 12.4 Z"
+          fill="#fffefb" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M29.4 13 C30.6 8.4 30.2 4.2 28 2.6 C26.4 1.5 25 2 24 3 C22 5 20.2 9 19 12.4 Z"
+          fill="#fffefb" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M6.6 11.2 C5.8 7.8 6.1 5.2 7.4 4.4 C8.3 3.9 9.2 4.4 9.8 5.1 C11.2 6.8 12.4 9.4 13.2 11.6 Z" fill="#f7cfc9"/>
+    <path d="M27.4 11.2 C28.2 7.8 27.9 5.2 26.6 4.4 C25.7 3.9 24.8 4.4 24.2 5.1 C22.8 6.8 21.6 9.4 20.8 11.6 Z" fill="#f7cfc9"/>
+    <!-- 眼睛：圆圆大大，带一点高光 -->
+    <circle cx="12" cy="19" r="2.8" fill="#2f221c"/>
+    <circle cx="22" cy="19" r="2.8" fill="#2f221c"/>
+    <circle cx="13" cy="18" r="0.9" fill="#fff"/>
+    <circle cx="23" cy="18" r="0.9" fill="#fff"/>
+    <!-- 鼻子 + 开心的小嘴 + 舌头 -->
+    <path d="M17 22 l2.2 1.6 -2.2 1.5 -2.2-1.5 z" fill="#2f221c"/>
+    <path d="M14.4 25.4 q 2.6 3 5.2 0 z" fill="#2f221c"/>
+    <path d="M15.9 26.4 q 1.1 2.4 2.2 0 z" fill="#f08f8f"/>
+    <!-- 眼下腮红 -->
+    <ellipse cx="7" cy="23.6" rx="2.6" ry="1.6" fill="#f8cfc4"/>
+    <ellipse cx="27" cy="23.6" rx="2.6" ry="1.6" fill="#f8cfc4"/>
   </svg>`;
 
 let typingEl = null;

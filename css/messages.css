@@ -329,9 +329,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 9px 13px;
-  background-color: #fdf6e1;
-  border: 2.1px solid var(--color-stroke-bubble);
+  padding: 9px 50px 9px 13px;
+  background-color: #fffefb;
+  border: 1.6px solid var(--color-stroke-bubble);
   border-radius: 13px;
   color: var(--color-stroke-bubble);
   pointer-events: none;
@@ -354,10 +354,10 @@
 /* 右上角的小狗：从框沿探出来，下巴压在线上 */
 .typing-pup {
   position: absolute;
-  right: 15px;
-  top: -23px;
-  width: 44px;
-  height: 37px;
+  right: 6px;
+  top: -9px;
+  width: 34px;
+  height: 32px;
   overflow: visible;
   pointer-events: none;
 }
