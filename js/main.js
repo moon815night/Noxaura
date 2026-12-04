@@ -226,6 +226,12 @@
         return;
       }
 
+      // 没加过字卡 / 表情 → 他没有可回的内容，直接不回（也不冒「正在输入」）
+      if (window.StickerState && typeof window.StickerState.hasReplyContent === 'function'
+          && !window.StickerState.hasReplyContent()) {
+        return;
+      }
+
       // 你发了消息、确定他要回 → 他的那一侧冒出「小狗正在敲键盘」
       // （他主动来找你时不显示，不然有点怪）
       if (sourceMsgId && typeof showTypingIndicator === 'function') showTypingIndicator();
@@ -241,9 +247,7 @@
       setTimeout(() => {
         let replies = [];
         if (window.StickerState) {
-          replies = window.StickerState.getRandomReplyContent(count);
-        } else {
-          replies = [{ type: 'text', val: '嗯。' }];
+          replies = window.StickerState.getRandomReplyContent(count) || [];
         }
 
         // 没有可回的内容，别让「正在回复」一直挂着

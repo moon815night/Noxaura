@@ -197,11 +197,18 @@
         this.save();
       }
     },
+    // 有没有可回的内容（字卡 / 表情）。都没加就别硬编一句回
+    hasReplyContent() {
+      const hasText = groups.some(g => g.items && g.items.length);
+      const hasSticker = stickerState.groups.some(g => g.stickers && g.stickers.length);
+      return hasText || hasSticker;
+    },
+
     getRandomReplyContent(count = 1) {
       const pool = [];
       groups.forEach(g => g.items.forEach(i => pool.push({ type: 'text', val: i.text })));
       stickerState.groups.forEach(g => g.stickers.forEach(i => pool.push({ type: 'sticker', val: i.src })));
-      if (pool.length === 0) return [{ type: 'text', val: '嗯。' }];
+      if (pool.length === 0) return [];      // 没内容就不回，别再编「嗯。」
       const res = [];
       for (let i = 0; i < count; i++) res.push(pool[Math.floor(Math.random() * pool.length)]);
       return res;
