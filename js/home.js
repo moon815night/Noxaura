@@ -150,9 +150,9 @@
     const elStatus = document.getElementById('home-status');
     const elAvatarImg = document.getElementById('home-avatar-img');
     const elAvatarDoodle = document.getElementById('home-avatar-doodle');
-    const elDateBig = document.getElementById('home-date-big');
+    const elDateSmall = document.getElementById('home-date-small');
+    const elTimeBig = document.getElementById('home-time-big');
     const elDateWeek = document.getElementById('home-date-week');
-    const elDateClock = document.getElementById('home-date-clock');
     const elDateTip = document.getElementById('home-date-tip');
     const elPhotoImg = document.getElementById('home-photo-img');
     const elPhotoDoodle = document.getElementById('home-photo-doodle');
@@ -178,9 +178,9 @@
       const dd = String(now.getDate()).padStart(2, '0');
       const hh = String(now.getHours()).padStart(2, '0');
       const mi = String(now.getMinutes()).padStart(2, '0');
-      elDateBig.textContent = `${mm}.${dd}`;
+      elDateSmall.textContent = `${mm}.${dd}`;
+      elTimeBig.textContent = `${hh}:${mi}`;
       elDateWeek.textContent = WEEK_CN[now.getDay()].split('').join(' ');
-      if (elDateClock) elDateClock.textContent = `${hh}:${mi}`;
     }
 
     // 页面开着跨过零点、或者从后台切回来时，日期和时间要跟着走
