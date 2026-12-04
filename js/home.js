@@ -79,13 +79,11 @@
 
   const WEEK_CN = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-  // 小照片的占位小风景（还没放照片时显示）
-  const THUMB_PLACEHOLDER = [
-    '<svg viewBox="0 0 62 62" preserveAspectRatio="xMidYMid slice"><rect width="62" height="62" fill="#e8f6ee"/><circle cx="44" cy="19" r="7" fill="#f7e3bb"/><path d="M0 40 Q16 32 32 38 T62 34 V62 H0Z" fill="#cfe8d9"/><path d="M0 50 Q18 44 34 48 T62 46 V62 H0Z" fill="#bfdccb"/></svg>',
-    '<svg viewBox="0 0 62 62" preserveAspectRatio="xMidYMid slice"><rect width="62" height="62" fill="#f8f6e2"/><circle cx="20" cy="20" r="6" fill="#f2dcb4"/><path d="M0 42 Q18 34 34 40 T62 36 V62 H0Z" fill="#e8e2c4"/><path d="M0 52 Q20 46 36 50 T62 48 V62 H0Z" fill="#dcd4b2"/></svg>',
-    '<svg viewBox="0 0 62 62" preserveAspectRatio="xMidYMid slice"><rect width="62" height="62" fill="#e9f3fa"/><circle cx="42" cy="18" r="6" fill="#fbeacb"/><path d="M0 40 Q16 34 32 39 T62 35 V62 H0Z" fill="#d3e6f2"/><path d="M0 50 Q18 45 34 49 T62 47 V62 H0Z" fill="#c3daea"/></svg>',
-    '<svg viewBox="0 0 62 62" preserveAspectRatio="xMidYMid slice"><rect width="62" height="62" fill="#f7f2e6"/><circle cx="22" cy="19" r="6" fill="#eed9b6"/><path d="M0 42 Q18 35 34 41 T62 37 V62 H0Z" fill="#eadfc9"/><path d="M0 52 Q20 47 36 51 T62 49 V62 H0Z" fill="#ded2b9"/></svg>'
-  ];
+  /** 拿北京时间的“墙上时钟”：不管电脑/手机设在哪个时区，都按 UTC+8 显示 */
+  function beijingNow() {
+    const now = new Date();
+    return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
+  }
 
   let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
@@ -154,6 +152,7 @@
     const elAvatarDoodle = document.getElementById('home-avatar-doodle');
     const elDateBig = document.getElementById('home-date-big');
     const elDateWeek = document.getElementById('home-date-week');
+    const elDateClock = document.getElementById('home-date-clock');
     const elDateTip = document.getElementById('home-date-tip');
     const elPhotoImg = document.getElementById('home-photo-img');
     const elPhotoDoodle = document.getElementById('home-photo-doodle');
@@ -172,13 +171,25 @@
 
     loadState();
 
-    /* ---------- 日期 ---------- */
+    /* ---------- 日期 / 时间（北京） ---------- */
     function renderDate() {
-      const now = new Date();
+      const now = beijingNow();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
       elDateBig.textContent = `${mm}.${dd}`;
       elDateWeek.textContent = WEEK_CN[now.getDay()].split('').join(' ');
+      if (elDateClock) elDateClock.textContent = `${hh}:${mi}`;
+    }
+
+    // 页面开着跨过零点、或者从后台切回来时，日期和时间要跟着走
+    function startClock() {
+      renderDate();
+      window.setInterval(renderDate, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) renderDate();
+      });
     }
 
     function dayOfYear(d) {
@@ -194,7 +205,7 @@
       elDateTip.textContent = state.dateTip || '';
       elPhotoCap.textContent = state.photoCaption || '';
       elWeather.textContent = `${state.weatherText || ''} ${state.weatherTemp || ''}`.trim();
-      elQuote.textContent = state.quote || QUOTES[dayOfYear(new Date()) % QUOTES.length];
+      elQuote.textContent = state.quote || QUOTES[dayOfYear(beijingNow()) % QUOTES.length];
 
       // 头像
       if (state.avatar) {
@@ -251,12 +262,8 @@
       state.thumbs.forEach((src, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `home-thumb t${i + 1}`;
-        if (src) {
-          btn.innerHTML = `<img src="${src}" alt="">`;
-        } else {
-          btn.innerHTML = THUMB_PLACEHOLDER[i] || '';
-        }
+        btn.className = `home-thumb t${i + 1}${src ? '' : ' is-empty'}`;
+        if (src) btn.innerHTML = `<img src="${src}" alt="">`;
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           openTheme('theme-sec-thumbs');
@@ -523,7 +530,7 @@
       themeThumbsEdit.innerHTML = '';
       state.thumbs.forEach((src, i) => {
         const slot = document.createElement('div');
-        slot.className = 'theme-thumb-slot';
+        slot.className = `theme-thumb-slot${src ? '' : ' is-empty'}`;
         if (src) {
           slot.innerHTML = `<img src="${src}" alt=""><button class="thumb-del" type="button" aria-label="删除">✕</button>`;
           slot.querySelector('.thumb-del').addEventListener('click', (e) => {
@@ -533,8 +540,6 @@
             renderThumbs();
             renderThemeThumbs();
           });
-        } else {
-          slot.textContent = '＋';
         }
         slot.addEventListener('click', () => {
           thumbTarget = i;
@@ -574,6 +579,7 @@
       avatarPreview.style.backgroundImage = state.avatar ? `url(${state.avatar})` : '';
       wallPreview.style.backgroundImage = state.wallImage ? `url("${state.wallImage}")` : '';
       photoPreview.style.backgroundImage = state.photo ? `url(${state.photo})` : '';
+      photoPreview.classList.toggle('is-empty', !state.photo);
       renderThemeWalls();
       renderThemeMoods();
       renderThemeThumbs();
@@ -620,7 +626,7 @@
     inputQuote.addEventListener('input', () => {
       state.quote = inputQuote.value;
       saveState();
-      elQuote.textContent = state.quote || QUOTES[dayOfYear(new Date()) % QUOTES.length];
+      elQuote.textContent = state.quote || QUOTES[dayOfYear(beijingNow()) % QUOTES.length];
     });
 
     inputShowThumbs.addEventListener('change', () => {
@@ -683,6 +689,7 @@
         state.photo = data;
         if (!saveState()) showToast('图片有点大，存不下了');
         photoPreview.style.backgroundImage = `url(${data})`;
+        photoPreview.classList.remove('is-empty');
         elPhotoImg.src = data;
         elPhotoImg.hidden = false;
         elPhotoDoodle.style.display = 'none';
@@ -694,6 +701,7 @@
       state.photo = '';
       saveState();
       photoPreview.style.backgroundImage = '';
+      photoPreview.classList.add('is-empty');
       elPhotoImg.removeAttribute('src');
       elPhotoImg.hidden = true;
       elPhotoDoodle.style.display = '';
@@ -748,6 +756,7 @@
 
     /* ---------- 初始化 ---------- */
     renderAll();
+    startClock();
     fillThemeForm();
     updateDots();
 

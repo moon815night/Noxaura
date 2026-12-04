@@ -6,19 +6,19 @@
   <title>夜的光晕</title>
   
   <!-- CSS 资源引入 -->
-  <link rel="stylesheet" href="css/theme.css?v=1203q">
-  <link rel="stylesheet" href="css/base.css?v=1203q">
-  <link rel="stylesheet" href="css/layout.css?v=1203q">
-  <link rel="stylesheet" href="css/components.css?v=1203q">
-  <link rel="stylesheet" href="css/messages.css?v=1203q">
-  <link rel="stylesheet" href="css/settings.css?v=1203q">
-  <link rel="stylesheet" href="css/dict.css?v=1203q">
-  <link rel="stylesheet" href="css/sticker.css?v=1203q">
-  <link rel="stylesheet" href="css/data.css?v=1203q">
-  <link rel="stylesheet" href="css/system.css?v=1203q">
-  <link rel="stylesheet" href="css/pat.css?v=1203q">
-  <link rel="stylesheet" href="css/home.css?v=1203q">
-  <link rel="stylesheet" href="css/style.css?v=1203q">
+  <link rel="stylesheet" href="css/theme.css?v=1203r">
+  <link rel="stylesheet" href="css/base.css?v=1203r">
+  <link rel="stylesheet" href="css/layout.css?v=1203r">
+  <link rel="stylesheet" href="css/components.css?v=1203r">
+  <link rel="stylesheet" href="css/messages.css?v=1203r">
+  <link rel="stylesheet" href="css/settings.css?v=1203r">
+  <link rel="stylesheet" href="css/dict.css?v=1203r">
+  <link rel="stylesheet" href="css/sticker.css?v=1203r">
+  <link rel="stylesheet" href="css/data.css?v=1203r">
+  <link rel="stylesheet" href="css/system.css?v=1203r">
+  <link rel="stylesheet" href="css/pat.css?v=1203r">
+  <link rel="stylesheet" href="css/home.css?v=1203r">
+  <link rel="stylesheet" href="css/style.css?v=1203r">
 
   <!-- 兜底：功能页全屏（防止外部样式被浏览器缓存后不生效） -->
   <style>
@@ -422,7 +422,10 @@
           <!-- 日期 + 方形照片 -->
           <div class="home-hero">
             <div class="home-date">
-              <span class="home-date-label">TODAY</span>
+              <div class="home-date-top">
+                <span class="home-date-label">TODAY</span>
+                <span class="home-date-clock" id="home-date-clock">--:--</span>
+              </div>
               <div class="home-date-big" id="home-date-big">12.03</div>
               <div class="home-date-week" id="home-date-week">星 期 四</div>
               <div class="home-date-tip" id="home-date-tip">今天也要好好生活</div>
@@ -432,27 +435,11 @@
               <span class="home-tape"></span>
               <div class="home-photo-inner">
                 <img id="home-photo-img" alt="" hidden>
-                <svg id="home-photo-doodle" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="none">
-                  <rect width="100" height="100" fill="#eaf6ef"/>
-                  <circle cx="72" cy="27" r="13" fill="#f9e7c2" stroke="#dcc296" stroke-width="1.2"/>
-                  <path d="M14 34 q5-7 10 0 q5-5 8 2" stroke="#bfb2a8" stroke-width="1.3" stroke-linecap="round"/>
-                  <path d="M0 64 Q26 52 52 62 T100 56 V100 H0 Z" fill="#d5ecdf" stroke="#a9cbb6" stroke-width="1.1"/>
-                  <path d="M0 80 Q32 70 62 78 T100 74 V100 H0 Z" fill="#c3e0ce" stroke="#9cc4ae" stroke-width="1.1"/>
-                  <path d="M26 58 v-8 M26 50 q-6 0-7-5 5 0 7 5 M26 53 q6 0 7-5 -5 0-7 5" stroke="#9cc4ae" stroke-width="1.2" stroke-linecap="round"/>
-                </svg>
+                <div class="home-photo-ph" id="home-photo-doodle" aria-hidden="true">
+                  <span class="ph-cross"></span>
+                </div>
               </div>
               <div class="home-photo-cap" id="home-photo-cap">今天也要好好生活</div>
-              <span class="home-photo-sticker">
-                <svg width="52" height="48" viewBox="0 0 56 52" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 22c0-7 7.6-12 18-12s18 5 18 12v9c0 8-8 13.4-18 13.4S10 39 10 31z" fill="#fffdf8" stroke="#775c55" stroke-width="2.2"/>
-                  <path d="M14 13l-2-8 8 3.4M42 13l2-8-8 3.4" fill="#fffdf8" stroke="#775c55" stroke-width="2.2"/>
-                  <circle cx="21" cy="24" r="2.6" fill="#2e1f19"/>
-                  <circle cx="35" cy="24" r="2.6" fill="#2e1f19"/>
-                  <path d="M24.5 30.5q3.5 2.6 7 0" stroke="#775c55" stroke-width="1.8"/>
-                  <ellipse cx="15.5" cy="29" rx="3" ry="1.9" fill="#f7cfc5"/>
-                  <ellipse cx="40.5" cy="29" rx="3" ry="1.9" fill="#f7cfc5"/>
-                </svg>
-              </span>
             </div>
           </div>
 
@@ -1496,16 +1483,16 @@
 <input type="file" id="data-json-input" accept=".json" style="display: none;">
 
 <!-- JS 引入 -->
-<script src="js/modal.js?v=1203q" defer></script>
-<script src="js/state.js?v=1203q" defer></script>
-<script src="js/ui.js?v=1203q" defer></script>
-<script src="js/dict.js?v=1203q" defer></script>
-<script src="js/sticker.js?v=1203q" defer></script>
-<script src="js/system.js?v=1203q" defer></script>
-<script src="js/data.js?v=1203q" defer></script>
-<script src="js/pat.js?v=1203q" defer></script>
-<script src="js/message-menu.js?v=1203q" defer></script>
-<script src="js/home.js?v=1203q" defer></script>
-<script src="js/main.js?v=1203q" defer></script>
+<script src="js/modal.js?v=1203r" defer></script>
+<script src="js/state.js?v=1203r" defer></script>
+<script src="js/ui.js?v=1203r" defer></script>
+<script src="js/dict.js?v=1203r" defer></script>
+<script src="js/sticker.js?v=1203r" defer></script>
+<script src="js/system.js?v=1203r" defer></script>
+<script src="js/data.js?v=1203r" defer></script>
+<script src="js/pat.js?v=1203r" defer></script>
+<script src="js/message-menu.js?v=1203r" defer></script>
+<script src="js/home.js?v=1203r" defer></script>
+<script src="js/main.js?v=1203r" defer></script>
 </body>
 </html>
